@@ -11,24 +11,24 @@ export function HeroSection() {
       {/* Isolated 3D Photo-to-Spatial Zoom-Out Video Canvas */}
       <HeroCanvas3D mood="wedding" />
 
-      {/* Readability gradient scrim over left text column (desktop) and full backdrop (mobile), keeping floral stage glowing */}
+      {/* Minimal left-side readability scrim keeping the full 3D marigold mandap bright and crystal clear */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#14040a]/78 via-[#14040a]/52 to-[#12040a]/92 lg:bg-gradient-to-r lg:from-[#12040a]/90 lg:via-[#14040a]/50 lg:to-transparent"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#12040a]/45 via-[#12040a]/30 to-[#12040a]/65 lg:bg-[linear-gradient(90deg,rgba(18,4,10,0.72)_0%,rgba(18,4,10,0.42)_30%,rgba(18,4,10,0.08)_52%,transparent_72%)]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#12040a] to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#12040a] to-transparent"
       />
 
       {/* Semantic Foreground Content */}
       <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-6 lg:px-10">
-        <div className="max-w-2xl">
+        <div className="max-w-xl drop-shadow-[0_2px_18px_rgba(12,2,6,0.75)]">
           <p className="mb-3 text-xs font-semibold tracking-[0.22em] text-amber-300 uppercase">
             UTKARSH EVENTS &amp; MANAGEMENT
           </p>
 
-          <div className="mb-5 flex flex-wrap items-center gap-2 text-sm text-amber-100/80">
+          <div className="mb-5 flex flex-wrap items-center gap-2 text-sm text-amber-100/90">
             <span>Nashik, Maharashtra, India</span>
             <span aria-hidden="true" className="text-amber-400">
               ·
@@ -43,7 +43,7 @@ export function HeroSection() {
             </span>
           </h1>
 
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-amber-100/85 sm:text-lg">
+          <p className="mt-5 max-w-lg text-base leading-relaxed text-amber-50/90 sm:text-lg">
             Experience Extraordinary Weddings, Celebrations &amp; Events. Grand Indian mandaps,
             warm marigold florals, and futuristic architectural lighting crafted for timeless
             celebrations.

@@ -11,7 +11,7 @@ export interface MandapSceneController {
 }
 
 const HERO_STAGE_PHOTO_URL = resolveAssetUrl(
-  '/assets/aistudio/360_F_1197645570_Zzb5o1mI6XKuBN4EekCV0bwgC2ryzgcE_070f9e10.jpg'
+  '/assets/aistudio/360_F_964426086_jyZt0FaWcKPR4CQoTrTbUxKfsw5aRTGf_71443978.jpg'
 );
 
 const _dummy = new THREE.Object3D();
@@ -38,9 +38,9 @@ function createBokehSpriteTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d');
   if (ctx) {
     const grad = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
-    grad.addColorStop(0, 'rgba(255, 250, 235, 1)');
-    grad.addColorStop(0.35, 'rgba(253, 224, 140, 0.65)');
-    grad.addColorStop(0.75, 'rgba(251, 113, 133, 0.18)');
+    grad.addColorStop(0, 'rgba(255, 252, 240, 1)');
+    grad.addColorStop(0.35, 'rgba(253, 224, 140, 0.55)');
+    grad.addColorStop(0.75, 'rgba(249, 115, 22, 0.16)');
     grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 64, 64);
@@ -52,8 +52,8 @@ function createBokehSpriteTexture(): THREE.CanvasTexture {
 
 function createPlaceholderDataTexture(): THREE.DataTexture {
   const data = new Uint8Array([
-    36, 12, 22, 255, 48, 16, 28, 255,
-    24, 8, 16, 255, 32, 10, 20, 255,
+    28, 16, 20, 255, 42, 24, 28, 255,
+    24, 12, 16, 255, 36, 18, 22, 255,
   ]);
   const tex = new THREE.DataTexture(data, 2, 2, THREE.RGBAFormat);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -81,8 +81,7 @@ export function mountMandapHeroScene(
     alpha: false,
   });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMapping = THREE.NoToneMapping;
   renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
   renderer.setSize(width, height);
   renderer.domElement.style.display = 'block';
@@ -94,11 +93,10 @@ export function mountMandapHeroScene(
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x16050b);
-  scene.fog = new THREE.FogExp2(0x16050b, 0.022);
 
   const aspect = width / height;
-  const camera = new THREE.PerspectiveCamera(aspect < 1 ? 48 : 38, aspect, 0.1, 80);
-  camera.position.set(0, 0.05, 8.2);
+  const camera = new THREE.PerspectiveCamera(aspect < 1 ? 46 : 38, aspect, 0.1, 80);
+  camera.position.set(0, 0.05, 8.8);
   camera.lookAt(0, 0, 0);
 
   const geometries: THREE.BufferGeometry[] = [];
@@ -114,28 +112,30 @@ export function mountMandapHeroScene(
     return m;
   };
 
-  // Fallback placeholder texture until real stage photo uploads to GPU
   const fallbackTex = createPlaceholderDataTexture();
   textures.push(fallbackTex);
 
   // =========================================================================
-  // 2D-TO-3D SPATIAL STAGE DIORAMA MESH + CONTINUOUS ZOOM-OUT VIDEO SHADER
-  //Sculpts 3D depth relief matching the uploaded outdoor floral pavilion photo:
-  // - Protruding foreground terrace floor & floral pedestals
-  // - Arching floral canopy overhang with glowing Edison bulb shimmer
-  // - Recessed pavilion stage & couple sofa chamber for true 3D parallax
-  // - Distant horizon trees & sunset twilight sky
+  // 2D-TO-3D SPATIAL MANDAP DIORAMA (MATCHES SUNLIT MARIGOLD MANDAP PHOTO)
+  // Exact 3:2 plane aspect (22.5 x 15.0) preserving crisp original framing:
+  // - Protruding foreground terrace & saffron seating ottomans (+Z)
+  // - Forward front-right & front-left saffron pillars + floral roof canopy (+Z)
+  // - Recessed pavilion wooden sofas & hanging marigold tassels (-Z)
+  // - Deep horizon hills & sunny sky (-Z) for unmistakable 3D parallax
   // =========================================================================
-  const planeGeo = trackGeo(new THREE.PlaneGeometry(22.4, 11.4, 128, 64));
+  const planeW = 24.0;
+  const planeH = 16.0;
+  const planeGeo = trackGeo(new THREE.PlaneGeometry(planeW, planeH, 128, 86));
 
   const stageUniforms = {
     uMap: { value: fallbackTex as THREE.Texture },
     uHasMap: { value: 0.0 },
+    uTexelSize: { value: new THREE.Vector2(1 / 540, 1 / 360) },
     uTime: { value: 0.0 },
     uZoomFactor: { value: 0.0 },
-    uDepthStrength: { value: 0.52 },
+    uDepthStrength: { value: 0.85 },
     uParallax: { value: new THREE.Vector2(0, 0) },
-    uEdgeFadeColor: { value: new THREE.Color(0x14040a) },
+    uEdgeFadeColor: { value: new THREE.Color(0x12040a) },
   };
 
   const stageShaderMat = trackMat(
@@ -151,51 +151,52 @@ export function mountMandapHeroScene(
           vUv = uv;
           vec3 pos = position;
 
-          // Smooth architectural 3D depth relief (no sharp pinching)
-          float distFromCenterX = abs(uv.x - 0.5);
+          // 1. Foreground sunlit turf & saffron floor ottomans sloping toward viewer
+          float groundSlope = pow(clamp(1.0 - uv.y / 0.36, 0.0, 1.0), 1.25) * 1.15;
 
-          // 1. Gently recessed pavilion sanctuary behind drapes & sofa
-          float interiorMask =
-            (1.0 - smoothstep(0.10, 0.28, distFromCenterX)) *
-            smoothstep(0.24, 0.42, uv.y) *
-            (1.0 - smoothstep(0.60, 0.78, uv.y));
+          // 2. Front-right saffron pillar & flower cluster (closest vertical column)
+          float rightPillar =
+            smoothstep(0.64, 0.74, uv.x) * (1.0 - smoothstep(0.76, 0.87, uv.x)) *
+            smoothstep(0.14, 0.30, uv.y) * (1.0 - smoothstep(0.74, 0.90, uv.y));
 
-          // 2. Smoothly protruding floral canopy valance & side frames
-          float canopyBand =
-            (1.0 - smoothstep(0.18, 0.36, distFromCenterX)) *
-            smoothstep(0.64, 0.76, uv.y) *
-            (1.0 - smoothstep(0.84, 0.94, uv.y));
+          // 3. Front-left saffron drape pillar
+          float leftPillar =
+            smoothstep(0.15, 0.21, uv.x) * (1.0 - smoothstep(0.24, 0.32, uv.x)) *
+            smoothstep(0.26, 0.42, uv.y) * (1.0 - smoothstep(0.70, 0.84, uv.y));
 
-          float pillarWings =
-            smoothstep(0.16, 0.28, distFromCenterX) *
-            (1.0 - smoothstep(0.28, 0.42, distFromCenterX)) *
-            smoothstep(0.14, 0.30, uv.y) *
-            (1.0 - smoothstep(0.74, 0.88, uv.y));
+          // 4. Overhead floral marigold & pink canopy beam leaning slightly toward center-right
+          float roofBeam =
+            smoothstep(0.14, 0.28, uv.x) * (1.0 - smoothstep(0.84, 0.95, uv.x)) *
+            smoothstep(0.66, 0.78, uv.y) * (1.0 - smoothstep(0.86, 0.96, uv.y));
 
-          // 3. Foreground wooden deck & steps sloping toward camera
-          float groundSlope = pow(clamp(1.0 - uv.y / 0.34, 0.0, 1.0), 1.35) * 0.95;
+          // 5. Recessed inner seating lounge & hanging marigold strings inside mandap
+          float innerSanctuary =
+            smoothstep(0.24, 0.36, uv.x) * (1.0 - smoothstep(0.58, 0.70, uv.x)) *
+            smoothstep(0.26, 0.42, uv.y) * (1.0 - smoothstep(0.58, 0.72, uv.y));
 
-          // 4. Distant trees & twilight horizon
-          float distantHorizon = smoothstep(0.32, 0.50, distFromCenterX) * 0.55 +
-                                 smoothstep(0.80, 1.0, uv.y) * 0.55;
+          // 6. Distant hills & sunny blue sky plane on left / upper horizon
+          float skyAndHills =
+            (1.0 - smoothstep(0.06, 0.22, uv.x)) * smoothstep(0.32, 0.56, uv.y) * 0.75 +
+            smoothstep(0.84, 1.0, uv.y) * 0.65;
 
-          // 5. Gentle wraparound theater curvature
-          float wrapCurve = -pow(uv.x - 0.5, 2.0) * 0.85;
+          // Subtle curved panoramic wrap so side tilts reveal true 3D perspective
+          float wrapCurve = -pow(uv.x - 0.5, 2.0) * 0.75;
 
           float depthZ =
             groundSlope +
-            (canopyBand * 0.52) +
-            (pillarWings * 0.46) -
-            (interiorMask * 0.88) -
-            (distantHorizon * 0.55) +
+            (rightPillar * 0.92) +
+            (leftPillar * 0.58) +
+            (roofBeam * 0.72) -
+            (innerSanctuary * 0.95) -
+            (skyAndHills * 0.85) +
             wrapCurve;
 
           depthZ *= uDepthStrength;
           pos.z += depthZ;
 
-          // Subtle parallax offset driven by genuine depth separation
-          pos.x -= uParallax.x * depthZ * 0.16;
-          pos.y -= uParallax.y * depthZ * 0.10;
+          // Parallax shift proportional to genuine 3D layer depth
+          pos.x -= uParallax.x * depthZ * 0.26;
+          pos.y -= uParallax.y * depthZ * 0.16;
 
           vDepth = depthZ;
           gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
@@ -206,6 +207,7 @@ export function mountMandapHeroScene(
         varying float vDepth;
         uniform sampler2D uMap;
         uniform float uHasMap;
+        uniform vec2 uTexelSize;
         uniform float uTime;
         uniform float uZoomFactor;
         uniform vec3 uEdgeFadeColor;
@@ -217,28 +219,29 @@ export function mountMandapHeroScene(
           }
 
           vec2 sampleUv = clamp(vUv, vec2(0.002), vec2(0.998));
-          vec3 texel = texture2D(uMap, sampleUv).rgb;
+          vec3 center = texture2D(uMap, sampleUv).rgb;
 
-          // Warm Edison bulb & candle lantern festive twinkle in luminous warm regions
-          float luma = dot(texel, vec3(0.299, 0.587, 0.114));
-          float warmth = max(0.0, texel.r - texel.b * 0.88);
-          float bulbMask = smoothstep(0.68, 0.96, luma) * smoothstep(0.05, 0.35, warmth);
-          float pulse = 0.92 + 0.14 * sin(uTime * 2.2 + vUv.x * 24.0 + vUv.y * 12.0);
-          texel += vec3(1.0, 0.78, 0.42) * bulbMask * 0.14 * pulse;
+          // 8-tap directional unsharp clarity enhancement for crisp floral petals & textiles
+          vec2 dx = vec2(uTexelSize.x, 0.0);
+          vec2 dy = vec2(0.0, uTexelSize.y);
+          vec3 n1 = texture2D(uMap, clamp(sampleUv + dx, 0.002, 0.998)).rgb;
+          vec3 n2 = texture2D(uMap, clamp(sampleUv - dx, 0.002, 0.998)).rgb;
+          vec3 n3 = texture2D(uMap, clamp(sampleUv + dy, 0.002, 0.998)).rgb;
+          vec3 n4 = texture2D(uMap, clamp(sampleUv - dy, 0.002, 0.998)).rgb;
+          vec3 d1 = texture2D(uMap, clamp(sampleUv + dx + dy, 0.002, 0.998)).rgb;
+          vec3 d2 = texture2D(uMap, clamp(sampleUv - dx + dy, 0.002, 0.998)).rgb;
+          vec3 d3 = texture2D(uMap, clamp(sampleUv + dx - dy, 0.002, 0.998)).rgb;
+          vec3 d4 = texture2D(uMap, clamp(sampleUv - dx - dy, 0.002, 0.998)).rgb;
 
-          // Subtle depth shading
-          float depthShade = clamp(1.0 + vDepth * 0.04, 0.90, 1.10);
-          texel *= depthShade;
+          vec3 ringAvg = (n1 + n2 + n3 + n4) * 0.15 + (d1 + d2 + d3 + d4) * 0.10;
+          vec3 texel = clamp(center + (center - ringAvg) * 0.58, 0.0, 1.0);
 
-          // Soft side & bottom integration into royal maroon (keep top sky open behind header)
-          float edgeX = smoothstep(0.0, 0.04, vUv.x) * (1.0 - smoothstep(0.96, 1.0, vUv.x));
-          float edgeBottom = smoothstep(0.0, 0.06, vUv.y);
-          float vignette = edgeX * edgeBottom;
+          // Gentle local clarity & vibrant daylight micro-contrast without crushing shadows
+          texel = clamp((texel - 0.5) * 1.05 + 0.5, 0.0, 1.0);
 
-          // Soft breath near loop wrap
-          float loopBreath = smoothstep(0.93, 1.0, uZoomFactor) * 0.10;
-          vec3 finalColor = mix(uEdgeFadeColor, texel, vignette);
-          finalColor = mix(finalColor, vec3(0.12, 0.03, 0.06), loopBreath);
+          // Very soft bottom transition into the next dark maroon section
+          float edgeBottom = smoothstep(0.0, 0.04, vUv.y);
+          vec3 finalColor = mix(uEdgeFadeColor, texel, edgeBottom);
 
           gl_FragColor = vec4(finalColor, 1.0);
         }
@@ -250,7 +253,7 @@ export function mountMandapHeroScene(
   stageMesh.position.set(0, 0, 0);
   scene.add(stageMesh);
 
-  // Load the actual user-uploaded photograph as an sRGB mipmapped texture
+  // Load the uploaded outdoor marigold mandap photograph at full crispness
   const textureLoader = new THREE.TextureLoader();
   let photoLoaded = false;
   textureLoader.load(
@@ -263,11 +266,14 @@ export function mountMandapHeroScene(
       loadedTex.colorSpace = THREE.SRGBColorSpace;
       loadedTex.minFilter = THREE.LinearMipmapLinearFilter;
       loadedTex.magFilter = THREE.LinearFilter;
-      loadedTex.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
+      loadedTex.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
       loadedTex.wrapS = THREE.ClampToEdgeWrapping;
       loadedTex.wrapT = THREE.ClampToEdgeWrapping;
       textures.push(loadedTex);
 
+      const imgW = (loadedTex.image as { width?: number })?.width || 540;
+      const imgH = (loadedTex.image as { height?: number })?.height || 360;
+      stageUniforms.uTexelSize.value.set(1 / imgW, 1 / imgH);
       stageUniforms.uMap.value = loadedTex;
       stageUniforms.uHasMap.value = 1.0;
       photoLoaded = true;
@@ -289,7 +295,7 @@ export function mountMandapHeroScene(
   const bokehTex = createBokehSpriteTexture();
   textures.push(bokehTex);
 
-  const particleCount = 120;
+  const particleCount = 56;
   const particlePositions = new Float32Array(particleCount * 3);
   const particleColors = new Float32Array(particleCount * 3);
   const particleBaseZ = new Float32Array(particleCount);
@@ -299,7 +305,7 @@ export function mountMandapHeroScene(
   for (let i = 0; i < particleCount; i++) {
     particlePositions[i * 3] = (Math.random() - 0.5) * 14.5;
     particlePositions[i * 3 + 1] = (Math.random() - 0.5) * 7.2;
-    const pz = 1.1 + Math.random() * 3.8;
+    const pz = 1.4 + Math.random() * 3.6;
     particlePositions[i * 3 + 2] = pz;
     particleBaseZ[i] = pz;
 
@@ -315,11 +321,11 @@ export function mountMandapHeroScene(
 
   const particleMat = trackMat(
     new THREE.PointsMaterial({
-      size: 0.16,
+      size: 0.13,
       map: bokehTex,
       vertexColors: true,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.48,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     })
@@ -330,13 +336,13 @@ export function mountMandapHeroScene(
   // =========================================================================
   // DELICATE FLOATING 3D CRYSTAL ACCENTS IN FOREGROUND VOLUME
   // =========================================================================
-  const prismCount = 18;
-  const prismGeo = trackGeo(new THREE.OctahedronGeometry(0.065, 0));
+  const prismCount = 10;
+  const prismGeo = trackGeo(new THREE.OctahedronGeometry(0.055, 0));
   const prismMat = trackMat(
     new THREE.MeshBasicMaterial({
       color: 0xfde68a,
       transparent: true,
-      opacity: 0.42,
+      opacity: 0.28,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     })
@@ -403,6 +409,15 @@ export function mountMandapHeroScene(
     frameId = window.setTimeout(poll, 5);
   }
 
+  function getFullCoverZ() {
+    const fovRad = THREE.MathUtils.degToRad(camera.fov);
+    const twoTan = 2 * Math.tan(fovRad / 2);
+    const curAspect = Math.max(camera.aspect, 0.35);
+    const maxZForH = (planeH * 0.93) / twoTan;
+    const maxZForW = (planeW * 0.93) / (twoTan * curAspect);
+    return Math.min(maxZForH, maxZForW);
+  }
+
   function updateScene(delta: number, elapsed: number) {
     stageUniforms.uTime.value = elapsed;
 
@@ -411,47 +426,32 @@ export function mountMandapHeroScene(
     smoothPointerY += (pointerY - smoothPointerY) * ptrDamp;
     stageUniforms.uParallax.value.set(smoothPointerX, smoothPointerY);
 
+    const coverZ = getFullCoverZ();
+
     if (options.reducedMotion) {
-      // Wide balanced framing for reduced-motion users
-      camera.position.set(0, 0.05, 9.6);
+      camera.position.set(0, 0, coverZ);
       camera.lookAt(0, 0, 0);
-      stageUniforms.uZoomFactor.value = 0.5;
+      stageUniforms.uZoomFactor.value = 0.0;
       return;
     }
 
-    // Continuous 16-second cinematic 3D zoom-out video cycle:
-    // Glides smoothly from intimate floral stage view (z = 7.1) out to full
-    // panoramic outdoor twilight mandap reveal (z = 10.65)
-    const cycleDuration = 16.0;
-    const rawProgress = (elapsed % cycleDuration) / cycleDuration;
-    // Smooth zoom-out across first 88% of loop, then soft hold & ease reset
-    const activeZoomT = Math.min(rawProgress / 0.88, 1.0);
-    // Ease out cubic for natural drone pull-back feel
-    const easedZoomOut = 1.0 - Math.pow(1.0 - activeZoomT, 2.2);
+    // Fixed non-zooming wide camera framing showing the full crisp 3D mandap image
+    stageUniforms.uZoomFactor.value = 0.0;
 
-    stageUniforms.uZoomFactor.value = rawProgress;
-
-    const zNear = 6.9;
-    const zFar = 9.5;
-    const zoomZ = THREE.MathUtils.lerp(zNear, zFar, easedZoomOut);
-
-    // Subtle organic 3D float + pointer parallax reveal across protruding pillars & recessed sofa
-    const driftX = Math.sin(elapsed * 0.28) * 0.22;
-    const driftY = Math.cos(elapsed * 0.22) * 0.10;
-
-    const isDesktop = container.clientWidth >= 900;
-    const baseOffsetX = isDesktop ? -0.35 : 0.0;
+    // Gentle 3D spatial sway + cursor parallax depth without zooming in
+    const driftX = Math.sin(elapsed * 0.28) * 0.14;
+    const driftY = Math.cos(elapsed * 0.22) * 0.07;
 
     camera.position.set(
-      baseOffsetX + driftX + smoothPointerX * 0.35,
-      0.04 + driftY + smoothPointerY * 0.18,
-      zoomZ
+      driftX + smoothPointerX * 0.28,
+      driftY + smoothPointerY * 0.16,
+      coverZ
     );
-    camera.lookAt(baseOffsetX * 0.35 + smoothPointerX * 0.10, 0.02 + smoothPointerY * 0.06, 0);
+    camera.lookAt(smoothPointerX * 0.08, smoothPointerY * 0.05, 0);
 
-    // Subtle 3D tilt of stage diorama matching parallax
-    stageMesh.rotation.y = smoothPointerX * 0.035 + Math.sin(elapsed * 0.24) * 0.014;
-    stageMesh.rotation.x = -smoothPointerY * 0.025;
+    // Subtle 3D tilt revealing multi-plane mandap depth
+    stageMesh.rotation.y = smoothPointerX * 0.045 + Math.sin(elapsed * 0.24) * 0.014;
+    stageMesh.rotation.x = -smoothPointerY * 0.03;
 
     // Gentle upward float of warm bokeh sparkles
     const posAttr = particleGeo.getAttribute('position') as THREE.BufferAttribute;

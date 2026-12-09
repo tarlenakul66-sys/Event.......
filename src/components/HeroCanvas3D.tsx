@@ -7,7 +7,7 @@ interface HeroCanvas3DProps {
 }
 
 const STAGE_PHOTO_SRC = resolveAssetUrl(
-  '/assets/aistudio/360_F_1197645570_Zzb5o1mI6XKuBN4EekCV0bwgC2ryzgcE_070f9e10.jpg'
+  '/assets/aistudio/360_F_964426086_jyZt0FaWcKPR4CQoTrTbUxKfsw5aRTGf_71443978.jpg'
 );
 
 export function HeroCanvas3D({ mood }: HeroCanvas3DProps) {
@@ -57,13 +57,13 @@ export function HeroCanvas3D({ mood }: HeroCanvas3DProps) {
 
   return (
     <div className="absolute inset-0 overflow-hidden bg-[#16050b]">
-      {/* Underlying CSS zoom-out poster so first paint and non-WebGL browsers show smooth zoom-out motion */}
+      {/* Underlying crisp poster so first paint and non-WebGL browsers show clear background */}
       <img
         src={STAGE_PHOTO_SRC}
         alt=""
         aria-hidden="true"
         referrerPolicy="no-referrer"
-        className="animate-hero-zoom-out pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-90"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-100"
       />
       <div
         ref={mountRef}
