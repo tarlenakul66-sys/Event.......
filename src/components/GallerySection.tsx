@@ -267,7 +267,7 @@ export function GallerySection({ config, onRequestContactSetup }: GallerySection
             {/* Details & Direct Two-Method Booking */}
             <div className="flex w-full flex-col justify-between p-6 lg:w-[360px] lg:p-8">
               <div>
-                <div className="mb-2 flex items-center gap-2 text-xs font-medium text-amber-300">
+                <div className="mb-2 flex flex-wrap items-center gap-2 pr-12 text-xs font-medium text-amber-300">
                   <Sparkles className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
                   <span>{activeItem.serviceTag}</span>
                   <span aria-hidden="true">·</span>

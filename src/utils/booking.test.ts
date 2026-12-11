@@ -37,11 +37,36 @@ test('services list includes all 9 requested event services', () => {
   }
 });
 
-test('gallery items include the 3 uploaded Utkarsh Events photographs', () => {
+test('gallery items include all 23 uploaded Utkarsh Events photographs', () => {
   const imageUrls = GALLERY_ITEMS.map((item) => item.imageUrl).filter(Boolean);
-  assert.ok(imageUrls.includes('/assets/aistudio/IMG_20261208_185115_dd482bd3.jpg'));
-  assert.ok(imageUrls.includes('/assets/aistudio/IMG_20261208_185133_4dc7ceaf.jpg'));
-  assert.ok(imageUrls.includes('/assets/aistudio/IMG_20261208_185102_b3cda86c.jpg'));
+  const expectedPhotos = [
+    '/assets/aistudio/IMG_20261208_185115_dd482bd3.jpg',
+    '/assets/aistudio/IMG_20261208_185133_4dc7ceaf.jpg',
+    '/assets/aistudio/IMG_20261208_185102_b3cda86c.jpg',
+    '/assets/aistudio/IMG-20261211-WA0131_e7a573cc.jpg',
+    '/assets/aistudio/IMG-20261211-WA0129_1a6b0452.jpg',
+    '/assets/aistudio/IMG-20261211-WA0121_0b38481b.jpg',
+    '/assets/aistudio/IMG-20261211-WA0123_343c48f2.jpg',
+    '/assets/aistudio/IMG-20261211-WA0119_c58c8bd6.jpg',
+    '/assets/aistudio/IMG-20261211-WA0127_58cec0ab.jpg',
+    '/assets/aistudio/IMG-20261211-WA0125_7208cd7f.jpg',
+    '/assets/aistudio/IMG-20261211-WA0115_527c5fd2.jpg',
+    '/assets/aistudio/IMG-20261211-WA0113_d798b608.jpg',
+    '/assets/aistudio/IMG-20261211-WA0117_6aa91a23.jpg',
+    '/assets/aistudio/IMG-20261211-WA0107_126e0183.jpg',
+    '/assets/aistudio/IMG-20261211-WA0103_ed7d4c32.jpg',
+    '/assets/aistudio/IMG-20261211-WA0095_c8c6654c.jpg',
+    '/assets/aistudio/IMG-20261211-WA0097_cced91ab.jpg',
+    '/assets/aistudio/IMG-20261211-WA0099_8605ca20.jpg',
+    '/assets/aistudio/IMG-20261211-WA0093_846d71f9.jpg',
+    '/assets/aistudio/IMG-20261211-WA0111_0e355eff.jpg',
+    '/assets/aistudio/IMG-20261211-WA0109_ef7a3699.jpg',
+    '/assets/aistudio/IMG-20261211-WA0101_5e621ec5.jpg',
+    '/assets/aistudio/IMG-20261211-WA0105_7606b6bf.jpg',
+  ];
+  for (const photoPath of expectedPhotos) {
+    assert.ok(imageUrls.includes(photoPath), `Missing gallery photo: ${photoPath}`);
+  }
 });
 
 test('sanitizePhoneForWhatsApp formats 10-digit Indian mobile numbers with country code 91', () => {
