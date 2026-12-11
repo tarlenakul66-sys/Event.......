@@ -1,8 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { addDoc, collection, getDocs, limit, query, serverTimestamp, where } from 'firebase/firestore';
 import { Loader2, MessageSquareQuote, Send, Star } from 'lucide-react';
 import { SERVICES } from '../data/eventsData';
 import { db, handleFirestoreError } from '../firebase';
+import {
+  useInteractiveTilt,
+  useSectionReveal,
+  useSectionScrollProgress,
+} from '../hooks/useSectionMotion';
 import { FIELD_LIMITS, validateReviewPayload } from '../utils/validation';
 
 interface ReviewRecord {
@@ -13,6 +18,50 @@ interface ReviewRecord {
   rating: number;
   comment: string;
   createdAtMs: number;
+}
+
+function ReviewTiltCard({ rev }: { rev: ReviewRecord }) {
+  const { tiltState, onMouseMove, onMouseLeave } = useInteractiveTilt(4);
+
+  return (
+    <article
+      onMouseMove={onMouseMove}
+      onMouseLeave={onMouseLeave}
+      style={{
+        transform: `perspective(900px) rotateX(${tiltState.rx}deg) rotateY(${tiltState.ry}deg) translateZ(${tiltState.active ? '8px' : '0px'})`,
+        transition: tiltState.active ? 'transform 110ms ease-out' : 'transform 450ms ease-out',
+      }}
+      className="blue-glass-card relative overflow-hidden rounded-2xl p-6"
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 transition-opacity duration-200"
+        style={{
+          opacity: tiltState.active ? 0.65 : 0,
+          background: `radial-gradient(240px circle at ${tiltState.px}% ${tiltState.py}%, rgba(251, 191, 36, 0.16), transparent 70%)`,
+        }}
+      />
+      <div className="relative z-10 mb-3 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1" aria-label={`${rev.rating} out of 5 stars`}>
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Star
+              key={i}
+              className={`h-4 w-4 ${
+                i < rev.rating ? 'fill-amber-400 text-amber-400' : 'text-rose-900'
+              }`}
+              aria-hidden="true"
+            />
+          ))}
+        </div>
+        <span className="text-xs font-medium text-rose-300">{rev.eventCity}</span>
+      </div>
+      <p className="relative z-10 text-sm leading-relaxed text-rose-50/90">&ldquo;{rev.comment}&rdquo;</p>
+      <div className="relative z-10 mt-4 border-t border-rose-400/15 pt-3">
+        <p className="font-display text-base font-bold text-white">{rev.reviewerName}</p>
+        <p className="text-xs text-rose-200/75">{rev.eventType}</p>
+      </div>
+    </article>
+  );
 }
 
 export function ReviewsSection() {
@@ -27,6 +76,10 @@ export function ReviewsSection() {
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [submittedNotice, setSubmittedNotice] = useState(false);
+
+  const sectionRef = useRef<HTMLElement>(null);
+  const scrollProgress = useSectionScrollProgress(sectionRef);
+  const revealed = useSectionReveal(sectionRef);
 
   const fetchReviews = async () => {
     setLoading(true);
@@ -124,18 +177,34 @@ export function ReviewsSection() {
   const inputClass =
     'min-h-[44px] w-full rounded-xl border border-rose-400/30 bg-[#1e0612]/90 px-4 py-2 text-sm text-white placeholder:text-rose-200/45 focus:border-pink-300 focus:outline-none';
 
+  const orbFloatX = Number(((scrollProgress - 0.5) * 60).toFixed(1));
+  const orbFloatY = Number(((scrollProgress - 0.5) * -55).toFixed(1));
+
   return (
     <section
+      ref={sectionRef}
       id="reviews"
       className="relative overflow-hidden bg-gradient-to-b from-[#160d24] via-[#231236] to-[#1d1007] py-20 lg:py-28"
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute right-10 bottom-10 h-80 w-80 rounded-full bg-purple-500/15 blur-3xl"
+        style={{ transform: `translate3d(${-orbFloatX}px, ${orbFloatY}px, 0)` }}
+        className="pointer-events-none absolute -top-12 left-10 h-72 w-72 rounded-full bg-amber-500/14 blur-3xl transition-transform duration-150 ease-out"
+      />
+      <div
+        aria-hidden="true"
+        style={{ transform: `translate3d(${orbFloatX}px, ${-orbFloatY}px, 0)` }}
+        className="pointer-events-none absolute right-10 bottom-10 h-80 w-80 rounded-full bg-purple-500/20 blur-3xl transition-transform duration-150 ease-out"
       />
 
       <div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-10">
-        <div className="mb-12 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div
+          className="mb-12 flex flex-col gap-4 transition-all duration-700 ease-out md:flex-row md:items-end md:justify-between"
+          style={{
+            opacity: revealed ? 1 : 0,
+            transform: revealed ? 'translate3d(0, 0, 0)' : 'translate3d(0, 22px, 0)',
+          }}
+        >
           <div className="max-w-2xl">
             <p className="text-xs font-bold tracking-[0.22em] text-amber-300 uppercase">
               Authentic Client Voices
@@ -162,7 +231,16 @@ export function ReviewsSection() {
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Left: Real Firestore Reviews Grid (zero fake reviews) */}
-          <div className="lg:col-span-7">
+          <div
+            className="lg:col-span-7 transition-all duration-500 ease-out"
+            style={{
+              opacity: revealed ? 1 : 0,
+              transform: revealed
+                ? 'translate3d(0, 0, 0)'
+                : 'perspective(1100px) translate3d(-24px, 16px, 0) rotateY(3.5deg)',
+              transitionDelay: '40ms',
+            }}
+          >
             {loading ? (
               <div className="blue-glass-card rounded-3xl p-8 text-sm text-rose-200/80">
                 Loading verified client reviews...
@@ -185,29 +263,7 @@ export function ReviewsSection() {
             ) : (
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 {reviews.map((rev) => (
-                  <article key={rev.id} className="blue-glass-card rounded-2xl p-6">
-                    <div className="mb-3 flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1" aria-label={`${rev.rating} out of 5 stars`}>
-                        {Array.from({ length: 5 }).map((_, i) => (
-                          <Star
-                            key={i}
-                            className={`h-4 w-4 ${
-                              i < rev.rating ? 'fill-amber-400 text-amber-400' : 'text-rose-900'
-                            }`}
-                            aria-hidden="true"
-                          />
-                        ))}
-                      </div>
-                      <span className="text-xs font-medium text-rose-300">{rev.eventCity}</span>
-                    </div>
-                    <p className="text-sm leading-relaxed text-rose-50/90">&ldquo;{rev.comment}&rdquo;</p>
-                    <div className="mt-4 border-t border-rose-400/15 pt-3">
-                      <p className="font-display text-base font-bold text-white">
-                        {rev.reviewerName}
-                      </p>
-                      <p className="text-xs text-rose-200/75">{rev.eventType}</p>
-                    </div>
-                  </article>
+                  <ReviewTiltCard key={rev.id} rev={rev} />
                 ))}
               </div>
             )}
@@ -216,7 +272,14 @@ export function ReviewsSection() {
           {/* Right: Share Your Real Experience Form */}
           <form
             onSubmit={handleSubmit}
-            className="blue-glass-card rounded-3xl p-6 sm:p-8 lg:col-span-5"
+            style={{
+              opacity: revealed ? 1 : 0,
+              transform: revealed
+                ? 'translate3d(0, 0, 0)'
+                : 'perspective(1100px) translate3d(24px, 16px, 0) rotateY(-3.5deg)',
+              transitionDelay: '80ms',
+            }}
+            className="blue-glass-card rounded-3xl p-6 sm:p-8 lg:col-span-5 transition-all duration-500 ease-out"
           >
             <h3 className="font-display text-xl font-bold text-white">
               Share Your Celebration Review

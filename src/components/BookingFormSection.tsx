@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { addDoc, collection, doc, getDoc, serverTimestamp } from 'firebase/firestore';
 import {
   AlertCircle,
@@ -14,6 +14,11 @@ import {
 import { ADMIN_WHATSAPP_DISPLAY, BusinessContactConfig, buildWhatsAppEnquiryUrl } from '../config/business';
 import { SERVICES } from '../data/eventsData';
 import { db, handleFirestoreError } from '../firebase';
+import {
+  useInteractiveTilt,
+  useSectionReveal,
+  useSectionScrollProgress,
+} from '../hooks/useSectionMotion';
 import { formatINR } from '../utils/pricing';
 import {
   FIELD_LIMITS,
@@ -60,6 +65,11 @@ export function BookingFormSection({ config, prefill }: BookingFormSectionProps)
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [receipt, setReceipt] = useState<BookingReceipt | null>(null);
+
+  const sectionRef = useRef<HTMLElement>(null);
+  const scrollProgress = useSectionScrollProgress(sectionRef);
+  const revealed = useSectionReveal(sectionRef);
+  const { tiltState, onMouseMove, onMouseLeave } = useInteractiveTilt(1.4);
 
   useEffect(() => {
     if (!prefill) return;
@@ -187,18 +197,59 @@ export function BookingFormSection({ config, prefill }: BookingFormSectionProps)
   const inputClass =
     'min-h-[46px] w-full rounded-xl border border-rose-400/30 bg-[#1e0612]/90 px-4 py-2.5 text-sm text-white placeholder:text-rose-200/45 shadow-inner shadow-rose-950/50 transition-all duration-200 focus:border-pink-300 focus:bg-[#31091c] focus:shadow-[0_0_20px_rgba(244,63,94,0.3)] focus:outline-none';
 
+  const mandalaRotateDeg = Number(((scrollProgress - 0.5) * 38).toFixed(2));
+  const mandalaScale = Number((0.92 + Math.sin(scrollProgress * Math.PI) * 0.14).toFixed(3));
+  const haloShiftY = Number(((scrollProgress - 0.5) * -44).toFixed(1));
+
   return (
     <section
+      ref={sectionRef}
       id="booking"
       className="relative overflow-hidden bg-gradient-to-b from-[#04181c] via-[#07292e] to-[#160d24] py-20 lg:py-28"
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-10 left-1/2 -translate-x-1/2 h-[420px] w-[720px] rounded-full bg-teal-500/15 blur-3xl"
+        style={{ transform: `translate3d(-50%, ${haloShiftY}px, 0)` }}
+        className="pointer-events-none absolute top-10 left-1/2 h-[440px] w-[740px] rounded-full bg-teal-500/18 blur-3xl transition-transform duration-150 ease-out"
       />
 
+      {/* Scroll-choreographed Sacred Geometric Mandala Halo */}
+      <div
+        aria-hidden="true"
+        style={{
+          transform: `translate3d(-50%, ${haloShiftY * 0.55}px, 0) rotate(${mandalaRotateDeg}deg) scale(${mandalaScale})`,
+        }}
+        className="pointer-events-none absolute top-1/2 left-1/2 -mt-[340px] h-[680px] w-[680px] opacity-[0.14] transition-transform duration-150 ease-out"
+      >
+        <svg viewBox="0 0 400 400" className="h-full w-full text-rose-300">
+          <defs>
+            <linearGradient id="booking-mandala-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#2dd4bf" stopOpacity="0.85" />
+              <stop offset="50%" stopColor="#f472b6" stopOpacity="0.9" />
+              <stop offset="100%" stopColor="#fb7185" stopOpacity="0.85" />
+            </linearGradient>
+          </defs>
+          <g fill="none" stroke="url(#booking-mandala-grad)" strokeWidth="0.9">
+            <circle cx="200" cy="200" r="188" strokeDasharray="6 6" />
+            <circle cx="200" cy="200" r="154" />
+            <circle cx="200" cy="200" r="118" strokeDasharray="3 5" />
+            <polygon points="200,18 357,109 357,291 200,382 43,291 43,109" />
+            <polygon points="200,46 334,277 66,277" />
+            <polygon points="200,354 334,123 66,123" />
+          </g>
+        </svg>
+      </div>
+
       <div className="relative z-10 mx-auto max-w-5xl px-6 lg:px-10">
-        <div className="mb-10 text-center">
+        <div
+          className="mb-10 text-center transition-all duration-700 ease-out"
+          style={{
+            opacity: revealed ? 1 : 0,
+            transform: revealed
+              ? 'perspective(900px) translate3d(0, 0, 0) rotateX(0deg)'
+              : 'perspective(900px) translate3d(0, 24px, 0) rotateX(6deg)',
+          }}
+        >
           <p className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.22em] text-rose-300 uppercase">
             <Sparkles className="h-3.5 w-3.5 text-pink-400" aria-hidden="true" />
             <span>Online Booking System</span>
@@ -213,7 +264,28 @@ export function BookingFormSection({ config, prefill }: BookingFormSectionProps)
           </p>
         </div>
 
-        <div className="blue-glass-card relative overflow-hidden rounded-3xl p-6 sm:p-10">
+        <div
+          onMouseMove={onMouseMove}
+          onMouseLeave={onMouseLeave}
+          style={{
+            opacity: revealed ? 1 : 0,
+            transform: revealed
+              ? `perspective(1200px) rotateX(${tiltState.rx}deg) rotateY(${tiltState.ry}deg) translate3d(0, 0, 0)`
+              : 'perspective(1200px) translate3d(0, 32px, 0) scale(0.975)',
+            transition: tiltState.active
+              ? 'transform 140ms ease-out, opacity 650ms ease-out'
+              : 'transform 650ms cubic-bezier(0.22,1,0.36,1), opacity 650ms ease-out',
+          }}
+          className="blue-glass-card relative overflow-hidden rounded-3xl p-6 sm:p-10"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+            style={{
+              opacity: tiltState.active ? 0.55 : 0.16,
+              background: `radial-gradient(520px circle at ${tiltState.px}% ${tiltState.py}%, rgba(45, 212, 191, 0.16), rgba(244, 63, 94, 0.12) 45%, transparent 72%)`,
+            }}
+          />
           <div
             aria-hidden="true"
             className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-pink-400 via-rose-500 to-red-600"

@@ -4,6 +4,8 @@
   --font-display: "Playfair Display", ui-serif, Georgia, serif;
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-editorial: "Cormorant Garamond", ui-serif, Georgia, serif;
+  --font-hero: "Cinzel", ui-serif, Georgia, serif;
+  --font-hero-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -12,7 +14,7 @@
     color: #fff1f2;
     color-scheme: dark;
     font-family: var(--font-sans);
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   body {
@@ -20,7 +22,7 @@
     background-image:
       radial-gradient(ellipse 80% 50% at 50% -15%, rgba(236, 72, 153, 0.24), transparent),
       radial-gradient(circle at 85% 25%, rgba(225, 29, 72, 0.16), transparent 45%);
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   h1, h2, h3, h4 {
@@ -93,10 +95,40 @@
   text-wrap: balance;
 }
 
+@keyframes faq-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes mandala-drift {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-10px) scale(1.03);
+  }
+}
+
+.animate-faq-reveal {
+  animation: faq-reveal 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-mandala-drift {
+  animation: mandala-drift 8s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-gradient-flow,
   .animate-subtle-float,
-  .blue-glow-cta {
+  .blue-glow-cta,
+  .animate-faq-reveal,
+  .animate-mandala-drift {
     animation: none !important;
   }
   html {

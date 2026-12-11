@@ -15,7 +15,7 @@ import { FaqSection } from './components/FaqSection';
 import { ContactLocationSection } from './components/ContactLocationSection';
 import { FloatingActions } from './components/FloatingActions';
 import { Footer } from './components/Footer';
-import { WeddingMusicPlayer } from './components/WeddingMusicPlayer';
+import { BackgroundBansuriAudio } from './components/BackgroundBansuriAudio';
 
 export default function App() {
   const [contactConfig, setContactConfig] = useState<BusinessContactConfig>(() =>
@@ -120,7 +120,7 @@ export default function App() {
         config={contactConfig}
         onRequestContactSetup={handleRequestContactSetup}
       />
-      <WeddingMusicPlayer />
+      <BackgroundBansuriAudio />
     </div>
   );
 }

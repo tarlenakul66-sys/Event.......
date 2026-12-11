@@ -148,6 +148,7 @@ test('wedding music presets default to gentle low volume and valid frequencies',
   assert.equal(clampVolume(Number.NaN), DEFAULT_WEDDING_VOLUME);
   assert.equal(Math.round(midiToFreq(69)), 440);
   assert.ok(ROMANTIC_TRACK_PRESETS.length >= 2);
+  assert.equal(ROMANTIC_TRACK_PRESETS[0].id, 've-kamleya-flute');
 });
 
 test('resolveAssetUrl handles relative, subpath, root, and external URLs', () => {

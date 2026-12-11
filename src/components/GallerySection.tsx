@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Maximize2, MessageCircle, Phone, Sparkles, X } from 'lucide-react';
 import {
   BusinessContactConfig,
@@ -13,6 +13,11 @@ import {
   GalleryItem,
   filterGalleryItems,
 } from '../data/eventsData';
+import {
+  useInteractiveTilt,
+  useSectionReveal,
+  useSectionScrollProgress,
+} from '../hooks/useSectionMotion';
 import { resolveAssetUrl } from '../utils/assets';
 
 interface GallerySectionProps {
@@ -40,7 +45,106 @@ function BlueprintArtwork({ item }: { item: GalleryItem }) {
   );
 }
 
+function GalleryTiltCard({
+  item,
+  idx,
+  isFeaturedSpan,
+  isRowOneCompanion,
+  showPhoto,
+  onSelect,
+  onImageError,
+}: {
+  item: GalleryItem;
+  idx: number;
+  isFeaturedSpan: boolean;
+  isRowOneCompanion: boolean;
+  showPhoto: boolean;
+  onSelect: () => void;
+  onImageError: () => void;
+}) {
+  const { tiltState, onMouseMove, onMouseLeave } = useInteractiveTilt(4.5);
+
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      onMouseMove={onMouseMove}
+      onMouseLeave={onMouseLeave}
+      aria-label={`Inspect ${item.title} (${item.serviceTag})`}
+      style={
+        tiltState.active
+          ? {
+              transform: `perspective(1050px) rotateX(${tiltState.rx}deg) rotateY(${tiltState.ry}deg) translate3d(0, -6px, 0)`,
+              willChange: 'transform',
+            }
+          : undefined
+      }
+      className={`group relative flex flex-col overflow-hidden rounded-2xl border border-rose-400/20 bg-[#240614] text-left shadow-lg transition-[transform,box-shadow,border-color] duration-300 ease-out hover:border-pink-300/65 hover:shadow-[0_22px_48px_rgba(244,63,94,0.3)] focus-visible:outline-2 focus-visible:outline-rose-400 ${
+        isFeaturedSpan
+          ? 'md:col-span-2 lg:col-span-2 aspect-[16/10] lg:aspect-auto lg:h-[420px]'
+          : isRowOneCompanion
+          ? 'aspect-[4/3] lg:aspect-auto lg:h-[420px]'
+          : 'aspect-[4/3]'
+      }`}
+    >
+      {showPhoto ? (
+        <img
+          src={resolveAssetUrl(item.imageUrl!)}
+          alt={`${item.title} — ${item.serviceTag} in ${item.location}`}
+          referrerPolicy="no-referrer"
+          onError={onImageError}
+          className={`h-full w-full object-cover ${item.imagePositionClass ?? 'object-center'} transition-transform duration-500 group-hover:scale-105`}
+        />
+      ) : (
+        <BlueprintArtwork item={item} />
+      )}
+
+      {/* Interactive 3D Luminous Glaze Following Cursor */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+        style={{
+          opacity: tiltState.active ? 1 : 0,
+          background: `radial-gradient(320px circle at ${tiltState.px}% ${tiltState.py}%, rgba(251, 113, 133, 0.24), transparent 68%)`,
+        }}
+      />
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#18050f]/95 via-[#240614]/45 to-transparent"
+      />
+
+      <span
+        aria-hidden="true"
+        className="absolute top-4 right-4 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-rose-300/35 bg-[#18050f]/75 text-rose-50 opacity-85 transition-all duration-200 group-hover:scale-110 group-hover:border-pink-300 group-hover:opacity-100"
+      >
+        <Maximize2 className="h-4 w-4" />
+      </span>
+
+      <div className="absolute inset-x-0 bottom-0 p-6">
+        <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs font-medium text-rose-300">
+          <span>{item.serviceTag}</span>
+          <span aria-hidden="true" className="text-rose-200/40">
+            ·
+          </span>
+          <span className="text-rose-100/85">{item.year}</span>
+        </div>
+        <h3 className="font-display text-xl font-bold tracking-tight text-white sm:text-2xl">
+          {item.title}
+        </h3>
+        <p className="mt-1.5 line-clamp-2 text-sm text-rose-100/85">
+          {item.description}
+        </p>
+      </div>
+    </button>
+  );
+}
+
 export function GallerySection({ config, onRequestContactSetup }: GallerySectionProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const scrollProgress = useSectionScrollProgress(sectionRef);
+  const revealed = useSectionReveal(sectionRef);
+
   const [activeCategory, setActiveCategory] = useState<GalleryCategory>('All');
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
@@ -72,29 +176,43 @@ export function GallerySection({ config, onRequestContactSetup }: GallerySection
   }, [selectedIndex, visibleItems.length]);
 
   const telUrl = buildTelUrl(config.phoneNumber);
+  const bgParallaxX = (scrollProgress - 0.5) * 32;
+  const bgParallaxY = (scrollProgress - 0.5) * -48;
+  const orbShift = scrollProgress * 75;
 
   return (
     <section
+      ref={sectionRef}
       id="gallery"
       className="relative overflow-hidden bg-gradient-to-b from-[#1a081d] via-[#260b24] to-[#04181c] py-20 lg:py-28"
     >
-      {/* Subtle Velvet Plum Wedding Atmospheric Background */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+      {/* Subtle Velvet Plum Wedding Counter-Parallax Background */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <img
           src={resolveAssetUrl('/assets/aistudio/IMG_20261208_185133_4dc7ceaf.jpg')}
           alt=""
           referrerPolicy="no-referrer"
-          className="h-full w-full object-cover object-center opacity-[0.1] saturate-115"
+          style={{
+            transform: `translate3d(${bgParallaxX.toFixed(1)}px, ${bgParallaxY.toFixed(1)}px, 0) scale(1.09)`,
+          }}
+          className="h-full w-full object-cover object-center opacity-[0.11] saturate-115 will-change-transform"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-[#1a081d]/92 via-[#240a22]/86 to-[#04181c]" />
       </div>
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-24 right-0 h-96 w-96 rounded-full bg-rose-600/15 blur-3xl"
+        style={{ transform: `translate3d(${(-orbShift).toFixed(1)}px, ${(orbShift * 0.45).toFixed(1)}px, 0)` }}
+        className="pointer-events-none absolute top-24 right-0 h-96 w-96 rounded-full bg-rose-600/18 blur-3xl will-change-transform"
       />
 
       <div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-10">
-        <div className="mb-10 flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
+        <div
+          style={{
+            opacity: revealed ? 1 : 0,
+            transform: revealed ? 'translate3d(0, 0, 0)' : 'translate3d(0, 22px, 0)',
+          }}
+          className="mb-10 flex flex-col gap-6 transition-all duration-700 ease-out xl:flex-row xl:items-end xl:justify-between"
+        >
           <div className="max-w-xl">
             <p className="text-xs font-bold tracking-[0.22em] text-rose-300 uppercase">
               Real Events &amp; Showcase
@@ -160,61 +278,18 @@ export function GallerySection({ config, onRequestContactSetup }: GallerySection
             const showPhoto = Boolean(item.imageUrl) && !brokenImages[item.id];
 
             return (
-              <button
+              <GalleryTiltCard
                 key={item.id}
-                type="button"
-                onClick={() => setSelectedIndex(idx)}
-                aria-label={`Inspect ${item.title} (${item.serviceTag})`}
-                className={`group relative flex flex-col overflow-hidden rounded-2xl border border-rose-400/20 bg-[#240614] text-left shadow-lg transition-all duration-300 hover:-translate-y-1.5 hover:border-pink-300/65 hover:shadow-[0_18px_40px_rgba(244,63,94,0.28)] focus-visible:outline-2 focus-visible:outline-rose-400 ${
-                  isFeaturedSpan
-                    ? 'md:col-span-2 lg:col-span-2 aspect-[16/10] lg:aspect-auto lg:h-[420px]'
-                    : isRowOneCompanion
-                    ? 'aspect-[4/3] lg:aspect-auto lg:h-[420px]'
-                    : 'aspect-[4/3]'
-                }`}
-              >
-                {showPhoto ? (
-                  <img
-                    src={resolveAssetUrl(item.imageUrl!)}
-                    alt={`${item.title} — ${item.serviceTag} in ${item.location}`}
-                    referrerPolicy="no-referrer"
-                    onError={() =>
-                      setBrokenImages((prev) => ({ ...prev, [item.id]: true }))
-                    }
-                    className={`h-full w-full object-cover ${item.imagePositionClass ?? 'object-center'} transition-transform duration-500 group-hover:scale-105`}
-                  />
-                ) : (
-                  <BlueprintArtwork item={item} />
-                )}
-
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#18050f]/95 via-[#240614]/45 to-transparent"
-                />
-
-                <span
-                  aria-hidden="true"
-                  className="absolute top-4 right-4 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-rose-300/35 bg-[#18050f]/75 text-rose-50 opacity-85 transition-all duration-200 group-hover:scale-110 group-hover:border-pink-300 group-hover:opacity-100"
-                >
-                  <Maximize2 className="h-4 w-4" />
-                </span>
-
-                <div className="absolute inset-x-0 bottom-0 p-6">
-                  <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs font-medium text-rose-300">
-                    <span>{item.serviceTag}</span>
-                    <span aria-hidden="true" className="text-rose-200/40">
-                      ·
-                    </span>
-                    <span className="text-rose-100/85">{item.year}</span>
-                  </div>
-                  <h3 className="font-display text-xl font-bold tracking-tight text-white sm:text-2xl">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1.5 line-clamp-2 text-sm text-rose-100/85">
-                    {item.description}
-                  </p>
-                </div>
-              </button>
+                item={item}
+                idx={idx}
+                isFeaturedSpan={isFeaturedSpan}
+                isRowOneCompanion={isRowOneCompanion}
+                showPhoto={showPhoto}
+                onSelect={() => setSelectedIndex(idx)}
+                onImageError={() =>
+                  setBrokenImages((prev) => ({ ...prev, [item.id]: true }))
+                }
+              />
             );
           })}
         </div>

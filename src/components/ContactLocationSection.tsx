@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   APIProvider,
   AdvancedMarker,
@@ -33,6 +33,11 @@ import {
 } from '../config/business';
 import { SERVICES } from '../data/eventsData';
 import { db, handleFirestoreError } from '../firebase';
+import {
+  useInteractiveTilt,
+  useSectionReveal,
+  useSectionScrollProgress,
+} from '../hooks/useSectionMotion';
 import { resolveAssetUrl } from '../utils/assets';
 import { FIELD_LIMITS, validateCallbackPayload } from '../utils/validation';
 
@@ -46,6 +51,52 @@ interface ContactLocationSectionProps {
     updates: Pick<BusinessContactConfig, 'phoneNumber' | 'whatsappNumber' | 'fullAddress'>
   ) => void;
   highlightPrompt?: boolean;
+}
+
+function ContactGlassCard({
+  children,
+  className = '',
+  id,
+  delayMs = 0,
+  revealed,
+  glowColor = 'rgba(56, 189, 248, 0.16)',
+}: {
+  children: React.ReactNode;
+  className?: string;
+  id?: string;
+  delayMs?: number;
+  revealed: boolean;
+  glowColor?: string;
+}) {
+  const { tiltState, onMouseMove, onMouseLeave } = useInteractiveTilt(1.5);
+
+  return (
+    <div
+      id={id}
+      onMouseMove={onMouseMove}
+      onMouseLeave={onMouseLeave}
+      style={{
+        opacity: revealed ? 1 : 0,
+        transform: revealed
+          ? `perspective(1100px) rotateX(${tiltState.rx}deg) rotateY(${tiltState.ry}deg) translate3d(0, 0, 0)`
+          : 'perspective(1100px) translate3d(0, 26px, 0) scale(0.98)',
+        transition: tiltState.active
+          ? 'transform 130ms ease-out, opacity 600ms ease-out'
+          : `transform 650ms cubic-bezier(0.22,1,0.36,1) ${delayMs}ms, opacity 600ms ease-out ${delayMs}ms`,
+      }}
+      className={`blue-glass-card relative overflow-hidden ${className}`}
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 transition-opacity duration-200"
+        style={{
+          opacity: tiltState.active ? 0.65 : 0,
+          background: `radial-gradient(360px circle at ${tiltState.px}% ${tiltState.py}%, ${glowColor}, transparent 70%)`,
+        }}
+      />
+      <div className="relative z-10 flex h-full flex-col justify-between">{children}</div>
+    </div>
+  );
 }
 
 function StudioMapMarker({ config }: { config: BusinessContactConfig }) {
@@ -102,6 +153,10 @@ export function ContactLocationSection({
   const [callbackBusy, setCallbackBusy] = useState(false);
   const [callbackError, setCallbackError] = useState('');
   const [callbackReceipt, setCallbackReceipt] = useState<string | null>(null);
+
+  const sectionRef = useRef<HTMLElement>(null);
+  const scrollProgress = useSectionScrollProgress(sectionRef);
+  const revealed = useSectionReveal(sectionRef);
 
   useEffect(() => {
     setDraftPhone(config.phoneNumber);
@@ -197,23 +252,37 @@ export function ContactLocationSection({
   const inputClass =
     'min-h-[44px] w-full rounded-xl border border-rose-400/30 bg-[#1e0612]/90 px-4 py-2 text-sm text-white placeholder:text-rose-200/45 focus:border-pink-300 focus:outline-none';
 
+  // Counter-zoom settling backdrop effect (graceful bookend to Slide 1 forward zoom)
+  const finaleBgScale = Number((1.14 - scrollProgress * 0.14).toFixed(4));
+  const finaleBgY = Number(((scrollProgress - 0.5) * -28).toFixed(1));
+
   return (
     <section
+      ref={sectionRef}
       id="contact"
       className="relative overflow-hidden bg-gradient-to-b from-[#04121f] via-[#071f36] to-[#10030a] py-20 lg:py-28"
     >
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <img
           src={resolveAssetUrl('/src/assets/images/portfolio_wedding_stage_1796735234847.jpg')}
           alt=""
           referrerPolicy="no-referrer"
-          className="h-full w-full object-cover object-center opacity-[0.09] saturate-110"
+          style={{
+            transform: `translate3d(0, ${finaleBgY}px, 0) scale(${finaleBgScale})`,
+          }}
+          className="h-full w-full object-cover object-center opacity-[0.11] saturate-110 transition-transform duration-150 ease-out will-change-transform"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-[#04121f]/90 via-[#071f36]/88 to-[#10030a]" />
       </div>
 
       <div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-10">
-        <div className="mb-12 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div
+          className="mb-12 flex flex-col gap-4 transition-all duration-700 ease-out md:flex-row md:items-end md:justify-between"
+          style={{
+            opacity: revealed ? 1 : 0,
+            transform: revealed ? 'translate3d(0, 0, 0)' : 'translate3d(0, 22px, 0)',
+          }}
+        >
           <div className="max-w-2xl">
             <p className="text-xs font-bold tracking-[0.22em] text-rose-300 uppercase">
               Contact &amp; Studio Location
@@ -231,7 +300,12 @@ export function ContactLocationSection({
         {/* Row 1: Direct WhatsApp/Call Booking + Official Contact Profile */}
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Left: Direct WhatsApp & Call Booking + Before/After Gallery */}
-          <div className="blue-glass-card flex flex-col justify-between rounded-3xl p-7 sm:p-9 lg:col-span-6">
+          <ContactGlassCard
+            revealed={revealed}
+            delayMs={60}
+            glowColor="rgba(16, 185, 129, 0.16)"
+            className="rounded-3xl p-7 sm:p-9 lg:col-span-6"
+          >
             <div>
               <h3 className="font-display text-xl font-bold text-white sm:text-2xl">
                 Direct WhatsApp &amp; Phone Enquiry
@@ -327,10 +401,15 @@ export function ContactLocationSection({
                 <span>Request Before &amp; After Photos on WhatsApp ({selectedService})</span>
               </a>
             </div>
-          </div>
+          </ContactGlassCard>
 
           {/* Right: Official Contact Profile & Editable Settings */}
-          <div className="blue-glass-card flex flex-col justify-between rounded-3xl p-7 sm:p-9 lg:col-span-6">
+          <ContactGlassCard
+            revealed={revealed}
+            delayMs={140}
+            glowColor="rgba(56, 189, 248, 0.16)"
+            className="rounded-3xl p-7 sm:p-9 lg:col-span-6"
+          >
             <div>
               <div className="flex items-start justify-between gap-4">
                 <div>
@@ -491,15 +570,18 @@ export function ContactLocationSection({
                 </div>
               </form>
             )}
-          </div>
+          </ContactGlassCard>
         </div>
 
         {/* Row 2: Instant Callback Request Form + Live Interactive Google Maps Location */}
         <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Instant Call Back Request (#callback-request) */}
-          <div
+          <ContactGlassCard
             id="callback-request"
-            className="blue-glass-card rounded-3xl p-7 sm:p-9 lg:col-span-5"
+            revealed={revealed}
+            delayMs={200}
+            glowColor="rgba(245, 158, 11, 0.16)"
+            className="rounded-3xl p-7 sm:p-9 lg:col-span-5"
           >
             <div className="flex items-center gap-3">
               <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-amber-400/40 bg-amber-500/15 text-amber-300">
@@ -600,14 +682,23 @@ export function ContactLocationSection({
                 )}
               </button>
             </form>
-          </div>
+          </ContactGlassCard>
 
           {/* Live Google Maps Studio Location */}
-          <div className="blue-glass-card overflow-hidden rounded-3xl p-6 sm:p-8 lg:col-span-7">
+          <ContactGlassCard
+            revealed={revealed}
+            delayMs={280}
+            glowColor="rgba(56, 189, 248, 0.18)"
+            className="rounded-3xl p-6 sm:p-8 lg:col-span-7"
+          >
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="text-xs font-bold tracking-widest text-sky-300 uppercase">
-                  Google Maps Location
+                <p className="inline-flex items-center gap-2 text-xs font-bold tracking-widest text-sky-300 uppercase">
+                  <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sky-400 opacity-75" />
+                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-sky-300" />
+                  </span>
+                  <span>Google Maps Location</span>
                 </p>
                 <h3 className="mt-1 font-display text-xl font-bold text-white">
                   Pimpalgaon, Mukhed Phata Studio
@@ -651,7 +742,7 @@ export function ContactLocationSection({
                 </div>
               )}
             </div>
-          </div>
+          </ContactGlassCard>
         </div>
       </div>
     </section>

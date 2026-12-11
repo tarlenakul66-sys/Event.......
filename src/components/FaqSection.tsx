@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ChevronDown, HelpCircle } from 'lucide-react';
+import { useSectionReveal, useSectionScrollProgress } from '../hooks/useSectionMotion';
 
 interface FaqItem {
   id: string;
@@ -48,23 +49,38 @@ const FAQ_ITEMS: FaqItem[] = [
 
 export function FaqSection() {
   const [openId, setOpenId] = useState<string | null>(FAQ_ITEMS[0].id);
+  const sectionRef = useRef<HTMLElement>(null);
+  const scrollProgress = useSectionScrollProgress(sectionRef);
+  const revealed = useSectionReveal(sectionRef);
+
+  const glowShiftY = Number(((scrollProgress - 0.5) * 48).toFixed(1));
+  const spineProgress = Math.min(1, Math.max(0.08, scrollProgress * 1.15));
 
   return (
     <section
+      ref={sectionRef}
       id="faq"
       className="relative overflow-hidden bg-gradient-to-b from-[#1d1007] via-[#2b1709] to-[#04121f] py-20 lg:py-28"
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-24 top-16 h-80 w-80 rounded-full bg-amber-500/12 blur-3xl"
+        style={{ transform: `translate3d(0, ${glowShiftY}px, 0)` }}
+        className="pointer-events-none absolute -left-24 top-16 h-80 w-80 rounded-full bg-amber-500/14 blur-3xl transition-transform duration-150 ease-out"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute right-0 bottom-12 h-72 w-72 rounded-full bg-orange-500/10 blur-3xl"
+        style={{ transform: `translate3d(0, ${-glowShiftY}px, 0)` }}
+        className="pointer-events-none absolute right-0 bottom-12 h-72 w-72 rounded-full bg-orange-500/12 blur-3xl transition-transform duration-150 ease-out"
       />
 
       <div className="relative z-10 mx-auto max-w-4xl px-6 lg:px-10">
-        <div className="mb-10 text-center">
+        <div
+          className="mb-10 text-center transition-all duration-700 ease-out"
+          style={{
+            opacity: revealed ? 1 : 0,
+            transform: revealed ? 'translate3d(0, 0, 0)' : 'translate3d(0, 22px, 0)',
+          }}
+        >
           <p className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.22em] text-amber-300 uppercase">
             <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
             <span>नेहमी विचारले जाणारे प्रश्न</span>
@@ -77,42 +93,70 @@ export function FaqSection() {
           </p>
         </div>
 
-        <div className="space-y-3.5">
-          {FAQ_ITEMS.map((item) => {
-            const isOpen = openId === item.id;
-            return (
-              <div
-                key={item.id}
-                className="overflow-hidden rounded-2xl border border-amber-400/25 bg-[#1b0f08]/80 backdrop-blur-xl shadow-lg transition-colors hover:border-amber-300/45"
-              >
-                <button
-                  type="button"
-                  aria-expanded={isOpen}
-                  aria-controls={`${item.id}-panel`}
-                  onClick={() => setOpenId(isOpen ? null : item.id)}
-                  className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left focus-visible:outline-2 focus-visible:outline-amber-300"
+        <div className="relative pl-6 sm:pl-9">
+          {/* Vertical Golden Scroll-Progress Spine */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-2 bottom-2 left-1.5 w-[2px] rounded-full bg-amber-500/15 sm:left-2.5"
+          >
+            <div
+              style={{ transform: `scaleY(${spineProgress})` }}
+              className="h-full w-full origin-top rounded-full bg-gradient-to-b from-amber-300 via-orange-400 to-rose-400 shadow-[0_0_12px_rgba(251,191,36,0.55)] transition-transform duration-150 ease-out"
+            />
+            <span
+              style={{ top: `${Math.round(spineProgress * 100)}%` }}
+              className="absolute left-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.95)] ring-4 ring-amber-400/20 transition-[top] duration-150 ease-out"
+            />
+          </div>
+
+          <div className="space-y-3.5">
+            {FAQ_ITEMS.map((item, idx) => {
+              const isOpen = openId === item.id;
+              return (
+                <div
+                  key={item.id}
+                  style={{
+                    opacity: revealed ? 1 : 0,
+                    transform: revealed
+                      ? 'perspective(900px) translate3d(0, 0, 0) rotateX(0deg)'
+                      : 'perspective(900px) translate3d(0, 26px, 0) rotateX(6deg)',
+                    transitionDelay: `${idx * 75}ms`,
+                  }}
+                  className={`overflow-hidden rounded-2xl border bg-[#1b0f08]/85 backdrop-blur-xl shadow-lg transition-all duration-500 ${
+                    isOpen
+                      ? 'border-amber-300/60 shadow-[0_12px_36px_rgba(245,158,11,0.16)]'
+                      : 'border-amber-400/25 hover:border-amber-300/45'
+                  }`}
                 >
-                  <span className="font-display text-base font-bold text-white sm:text-lg">
-                    {item.question}
-                  </span>
-                  <ChevronDown
-                    className={`h-5 w-5 shrink-0 text-amber-300 transition-transform duration-200 ${
-                      isOpen ? 'rotate-180' : ''
-                    }`}
-                    aria-hidden="true"
-                  />
-                </button>
-                {isOpen && (
-                  <div
-                    id={`${item.id}-panel`}
-                    className="border-t border-amber-400/15 px-6 pt-4 pb-5 text-sm leading-relaxed text-amber-50/90"
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={`${item.id}-panel`}
+                    onClick={() => setOpenId(isOpen ? null : item.id)}
+                    className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left focus-visible:outline-2 focus-visible:outline-amber-300"
                   >
-                    {item.answer}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+                    <span className="font-display text-base font-bold text-white sm:text-lg">
+                      {item.question}
+                    </span>
+                    <ChevronDown
+                      className={`h-5 w-5 shrink-0 text-amber-300 transition-transform duration-300 ${
+                        isOpen ? 'rotate-180' : ''
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                  {isOpen && (
+                    <div
+                      id={`${item.id}-panel`}
+                      className="animate-faq-reveal border-t border-amber-400/15 px-6 pt-4 pb-5 text-sm leading-relaxed text-amber-50/90"
+                    >
+                      {item.answer}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>
