@@ -1,0 +1,254 @@
+{
+  "entities": {
+    "Booking": {
+      "title": "Event Booking Request",
+      "description": "Online event booking enquiry submitted by a customer and forwarded to Event Manager WhatsApp.",
+      "type": "object",
+      "properties": {
+        "clientName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Full name of customer."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 20,
+          "pattern": "^[0-9+\\-\\s()]{7,20}$",
+          "description": "Customer phone or WhatsApp number."
+        },
+        "email": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "pattern": "^(|[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,})$",
+          "description": "Optional customer email address."
+        },
+        "eventType": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Type of event or decor service."
+        },
+        "eventDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Preferred ISO event date YYYY-MM-DD."
+        },
+        "venue": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140,
+          "description": "Venue or city area in Nashik/Maharashtra."
+        },
+        "guestCount": {
+          "type": "integer",
+          "description": "Estimated number of guests (10 to 10000)."
+        },
+        "packageTier": {
+          "type": "string",
+          "enum": ["essential", "royal", "imperial", "custom"],
+          "description": "Selected package tier."
+        },
+        "estimatedBudget": {
+          "type": "integer",
+          "description": "Estimated INR budget."
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 800,
+          "description": "Additional ceremony or decor notes."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "completed", "cancelled"],
+          "description": "Booking lifecycle status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        }
+      },
+      "required": [
+        "clientName",
+        "phone",
+        "email",
+        "eventType",
+        "eventDate",
+        "venue",
+        "guestCount",
+        "packageTier",
+        "estimatedBudget",
+        "notes",
+        "status",
+        "createdAt"
+      ]
+    },
+    "CallbackRequest": {
+      "title": "Instant Callback Request",
+      "description": "Quick callback request with caller name and phone number.",
+      "type": "object",
+      "properties": {
+        "callerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Customer name."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 20,
+          "pattern": "^[0-9+\\-\\s()]{7,20}$",
+          "description": "Customer phone number."
+        },
+        "preferredTopic": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Service or ceremony topic."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["requested", "called", "closed"],
+          "description": "Callback handling status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp."
+        }
+      },
+      "required": ["callerName", "phone", "preferredTopic", "status", "createdAt"]
+    },
+    "EventDate": {
+      "title": "Event Date Availability",
+      "description": "Admin-managed availability status for a calendar date (no PII).",
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "ISO date string matching document ID."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["available", "limited", "booked", "blocked"],
+          "description": "Availability status for the date."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 140,
+          "description": "Public slot label (e.g. Evening Mandap Slot Available)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": ["date", "status", "label", "updatedAt"]
+    },
+    "Review": {
+      "title": "Client Review",
+      "description": "Verified customer feedback for Utkarsh Events & Management.",
+      "type": "object",
+      "properties": {
+        "reviewerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Client display name."
+        },
+        "eventType": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Celebration category."
+        },
+        "eventCity": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "City where event took place."
+        },
+        "rating": {
+          "type": "integer",
+          "description": "Star rating from 1 to 5."
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 600,
+          "description": "Client testimonial text."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp."
+        }
+      },
+      "required": ["reviewerName", "eventType", "eventCity", "rating", "comment", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "Admin Allowlist Record",
+      "description": "Admin authorization record keyed by UID.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 120
+        }
+      },
+      "required": ["role", "email"]
+    },
+    "ConnectionTest": {
+      "title": "Firestore Connectivity Probe",
+      "description": "Read-only health probe document.",
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "firestore": {
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Private customer event booking requests (PII isolated to Admin reads)."
+    },
+    "/callbacks/{callbackId}": {
+      "schema": { "$ref": "#/entities/CallbackRequest" },
+      "description": "Private customer instant callback requests (PII isolated to Admin reads)."
+    },
+    "/event_dates/{dateId}": {
+      "schema": { "$ref": "#/entities/EventDate" },
+      "description": "Publicly readable, admin-managed event calendar availability."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Customer-submitted reviews with public read and admin moderation."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin role documents."
+    },
+    "/test/{docId}": {
+      "schema": { "$ref": "#/entities/ConnectionTest" },
+      "description": "Connectivity check probe for getDocFromServer startup test."
+    }
+  }
+}

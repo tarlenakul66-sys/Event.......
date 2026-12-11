@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Maximize2, MessageCircle, Phone, Sparkles, X } from 'lucide-react';
 import {
   BusinessContactConfig,
+  buildBeforeAfterWhatsAppUrl,
   buildTelUrl,
   buildWhatsAppEnquiryUrl,
 } from '../config/business';
@@ -24,7 +25,7 @@ function BlueprintArtwork({ item }: { item: GalleryItem }) {
   return (
     <div
       style={{
-        background: `radial-gradient(circle at 22% 25%, ${c1}35, transparent 55%), radial-gradient(circle at 80% 75%, ${c2}35, transparent 55%), linear-gradient(145deg, #1b0610 0%, #2a0a18 100%)`,
+        background: `radial-gradient(circle at 22% 25%, ${c1}35, transparent 55%), radial-gradient(circle at 80% 75%, ${c2}35, transparent 55%), linear-gradient(145deg, #040d26 0%, #0a1b47 100%)`,
       }}
       className="relative flex h-full w-full items-center justify-center overflow-hidden p-8"
     >
@@ -73,58 +74,81 @@ export function GallerySection({ config, onRequestContactSetup }: GallerySection
   const telUrl = buildTelUrl(config.phoneNumber);
 
   return (
-    <section id="gallery" className="relative overflow-hidden py-20 lg:py-28">
-      {/* Subtle Local Indian Wedding Background Layer */}
+    <section
+      id="gallery"
+      className="relative overflow-hidden bg-gradient-to-b from-[#1a081d] via-[#260b24] to-[#04181c] py-20 lg:py-28"
+    >
+      {/* Subtle Velvet Plum Wedding Atmospheric Background */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <img
           src={resolveAssetUrl('/assets/aistudio/IMG_20261208_185133_4dc7ceaf.jpg')}
           alt=""
           referrerPolicy="no-referrer"
-          className="h-full w-full object-cover object-center opacity-[0.14] saturate-115"
+          className="h-full w-full object-cover object-center opacity-[0.1] saturate-115"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#12040a] via-[#12040a]/82 to-[#12040a]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#1a081d]/92 via-[#240a22]/86 to-[#04181c]" />
       </div>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-24 right-0 h-96 w-96 rounded-full bg-rose-600/15 blur-3xl"
+      />
 
       <div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-10">
         <div className="mb-10 flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
           <div className="max-w-xl">
-            <p className="text-xs font-semibold tracking-[0.2em] text-amber-400 uppercase">
+            <p className="text-xs font-bold tracking-[0.22em] text-rose-300 uppercase">
               Real Events &amp; Showcase
             </p>
-            <h2 className="text-balance mt-2 font-display text-3xl font-bold tracking-tight text-amber-50 sm:text-5xl">
+            <h2 className="text-balance mt-2 font-display text-3xl font-bold tracking-tight text-white sm:text-5xl">
               Utkarsh Wedding &amp; Celebration Gallery
             </h2>
+            <p className="mt-2.5 text-sm text-rose-200/80">
+              Want transformation comparisons? Request Before &amp; After setup photos directly on WhatsApp.
+            </p>
           </div>
 
-          {/* Interactive Category Filter Controls (single row on desktop) */}
-          <div
-            role="tablist"
-            aria-label="Gallery categories"
-            className="flex flex-wrap items-center gap-1 rounded-2xl border border-amber-200/15 bg-[#200811]/85 p-1.5 xl:flex-nowrap shrink-0"
-          >
-            {GALLERY_CATEGORIES.map((category) => {
-              const isActive = activeCategory === category;
-              return (
-                <button
-                  key={category}
-                  role="tab"
-                  type="button"
-                  aria-selected={isActive}
-                  onClick={() => setActiveCategory(category)}
-                  className={`min-h-[38px] rounded-xl px-3 py-1.5 text-xs font-semibold transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-amber-400 ${
-                    isActive
-                      ? 'bg-gradient-to-r from-amber-500 to-rose-600 text-white shadow-md'
-                      : 'text-amber-100/80 hover:bg-amber-50/10 hover:text-white'
-                  }`}
-                >
-                  {category}
-                </button>
-              );
-            })}
+          <div className="flex flex-col gap-3 xl:items-end">
+            {/* Before & After WhatsApp Gallery Request */}
+            <a
+              href={buildBeforeAfterWhatsAppUrl(config.whatsappNumber)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[38px] items-center gap-2 self-start rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-4 py-1.5 text-xs font-semibold text-emerald-200 transition-colors hover:border-emerald-300 hover:bg-emerald-500/25 xl:self-end"
+            >
+              <MessageCircle className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
+              <span>Get Before &amp; After Photos on WhatsApp</span>
+            </a>
+
+            {/* Interactive Category Filter Controls */}
+            <div
+              role="tablist"
+              aria-label="Gallery categories"
+              className="flex flex-wrap items-center gap-1 rounded-2xl border border-rose-400/25 bg-[#240614]/85 p-1.5 backdrop-blur-xl xl:flex-nowrap shrink-0"
+            >
+              {GALLERY_CATEGORIES.map((category) => {
+                const isActive = activeCategory === category;
+                return (
+                  <button
+                    key={category}
+                    role="tab"
+                    type="button"
+                    aria-selected={isActive}
+                    onClick={() => setActiveCategory(category)}
+                    className={`min-h-[38px] rounded-xl px-3 py-1.5 text-xs font-semibold transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-rose-400 ${
+                      isActive
+                        ? 'bg-gradient-to-r from-pink-500 via-rose-500 to-red-600 text-white shadow-[0_0_20px_rgba(244,63,94,0.45)]'
+                        : 'text-rose-100/80 hover:bg-rose-500/15 hover:text-white'
+                    }`}
+                  >
+                    {category}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
-        {/* Bento-Style 3D Hover Gallery Grid */}
+        {/* Pink + Red 3D Hover Gallery Grid */}
         <div
           data-testid="gallery-grid"
           data-category={activeCategory}
@@ -141,7 +165,7 @@ export function GallerySection({ config, onRequestContactSetup }: GallerySection
                 type="button"
                 onClick={() => setSelectedIndex(idx)}
                 aria-label={`Inspect ${item.title} (${item.serviceTag})`}
-                className={`group relative flex flex-col overflow-hidden rounded-2xl border border-amber-200/15 bg-[#1b060f] text-left transition-transform duration-300 hover:-translate-y-1.5 hover:border-amber-400/60 focus-visible:outline-2 focus-visible:outline-amber-400 ${
+                className={`group relative flex flex-col overflow-hidden rounded-2xl border border-rose-400/20 bg-[#240614] text-left shadow-lg transition-all duration-300 hover:-translate-y-1.5 hover:border-pink-300/65 hover:shadow-[0_18px_40px_rgba(244,63,94,0.28)] focus-visible:outline-2 focus-visible:outline-rose-400 ${
                   isFeaturedSpan
                     ? 'md:col-span-2 lg:col-span-2 aspect-[16/10] lg:aspect-auto lg:h-[420px]'
                     : isRowOneCompanion
@@ -163,33 +187,30 @@ export function GallerySection({ config, onRequestContactSetup }: GallerySection
                   <BlueprintArtwork item={item} />
                 )}
 
-                {/* Measured Contrast Scrim */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#12040a]/95 via-[#12040a]/40 to-transparent"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#18050f]/95 via-[#240614]/45 to-transparent"
                 />
 
-                {/* Top-Right Expand Affordance */}
                 <span
                   aria-hidden="true"
-                  className="absolute top-4 right-4 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-amber-200/25 bg-[#12040a]/75 text-amber-50 opacity-85 transition-all duration-200 group-hover:scale-110 group-hover:border-amber-400 group-hover:opacity-100"
+                  className="absolute top-4 right-4 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-rose-300/35 bg-[#18050f]/75 text-rose-50 opacity-85 transition-all duration-200 group-hover:scale-110 group-hover:border-pink-300 group-hover:opacity-100"
                 >
                   <Maximize2 className="h-4 w-4" />
                 </span>
 
-                {/* Clean Unboxed Metadata + Title */}
                 <div className="absolute inset-x-0 bottom-0 p-6">
-                  <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs font-medium text-amber-300">
+                  <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs font-medium text-rose-300">
                     <span>{item.serviceTag}</span>
-                    <span aria-hidden="true" className="text-amber-100/40">
+                    <span aria-hidden="true" className="text-rose-200/40">
                       ·
                     </span>
-                    <span className="text-amber-100/80">{item.year}</span>
+                    <span className="text-rose-100/85">{item.year}</span>
                   </div>
-                  <h3 className="font-display text-xl font-bold tracking-tight text-amber-50 sm:text-2xl">
+                  <h3 className="font-display text-xl font-bold tracking-tight text-white sm:text-2xl">
                     {item.title}
                   </h3>
-                  <p className="mt-1.5 line-clamp-2 text-sm text-amber-100/80">
+                  <p className="mt-1.5 line-clamp-2 text-sm text-rose-100/85">
                     {item.description}
                   </p>
                 </div>
@@ -205,21 +226,19 @@ export function GallerySection({ config, onRequestContactSetup }: GallerySection
           role="dialog"
           aria-modal="true"
           aria-label={activeItem.title}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/88 p-4 backdrop-blur-md sm:p-8"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#10030a]/90 p-4 backdrop-blur-md sm:p-8"
         >
-          <div className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-amber-200/20 bg-[#1a060e] shadow-2xl lg:flex-row">
-            {/* Close Button */}
+          <div className="blue-glass-card relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl shadow-2xl lg:flex-row">
             <button
               type="button"
               onClick={() => setSelectedIndex(null)}
               aria-label="Close lightbox"
-              className="absolute top-4 right-4 z-20 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-amber-200/25 bg-[#12040a]/85 text-amber-50 transition-colors hover:bg-amber-50/15 focus-visible:outline-2 focus-visible:outline-amber-400"
+              className="absolute top-4 right-4 z-20 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-rose-300/30 bg-[#18050f]/85 text-white transition-colors hover:bg-rose-500/20 focus-visible:outline-2 focus-visible:outline-rose-400"
             >
               <X className="h-5 w-5" />
             </button>
 
-            {/* Media Viewport */}
-            <div className="relative flex-1 bg-[#12040a] min-h-[260px] lg:min-h-[460px]">
+            <div className="relative flex-1 bg-[#18050f] min-h-[260px] lg:min-h-[460px]">
               {activeItem.imageUrl && !brokenImages[activeItem.id] ? (
                 <img
                   src={resolveAssetUrl(activeItem.imageUrl)}
@@ -231,7 +250,6 @@ export function GallerySection({ config, onRequestContactSetup }: GallerySection
                 <BlueprintArtwork item={activeItem} />
               )}
 
-              {/* Prev / Next Controls */}
               {visibleItems.length > 1 && (
                 <div className="absolute inset-x-4 bottom-4 flex items-center justify-between">
                   <button
@@ -244,7 +262,7 @@ export function GallerySection({ config, onRequestContactSetup }: GallerySection
                           : (prev - 1 + visibleItems.length) % visibleItems.length
                       )
                     }
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-amber-200/25 bg-[#12040a]/80 text-amber-50 hover:bg-amber-50/15 focus-visible:outline-2 focus-visible:outline-amber-400"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-rose-300/30 bg-[#18050f]/85 text-white hover:bg-rose-500/20 focus-visible:outline-2 focus-visible:outline-rose-400"
                   >
                     <ChevronLeft className="h-5 w-5" />
                   </button>
@@ -256,7 +274,7 @@ export function GallerySection({ config, onRequestContactSetup }: GallerySection
                         prev === null ? 0 : (prev + 1) % visibleItems.length
                       )
                     }
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-amber-200/25 bg-[#12040a]/80 text-amber-50 hover:bg-amber-50/15 focus-visible:outline-2 focus-visible:outline-amber-400"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-rose-300/30 bg-[#18050f]/85 text-white hover:bg-rose-500/20 focus-visible:outline-2 focus-visible:outline-rose-400"
                   >
                     <ChevronRight className="h-5 w-5" />
                   </button>
@@ -264,21 +282,20 @@ export function GallerySection({ config, onRequestContactSetup }: GallerySection
               )}
             </div>
 
-            {/* Details & Direct Two-Method Booking */}
             <div className="flex w-full flex-col justify-between p-6 lg:w-[360px] lg:p-8">
               <div>
-                <div className="mb-2 flex flex-wrap items-center gap-2 pr-12 text-xs font-medium text-amber-300">
-                  <Sparkles className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
+                <div className="mb-2 flex flex-wrap items-center gap-2 pr-12 text-xs font-medium text-rose-300">
+                  <Sparkles className="h-3.5 w-3.5 text-pink-400" aria-hidden="true" />
                   <span>{activeItem.serviceTag}</span>
                   <span aria-hidden="true">·</span>
-                  <span className="text-amber-100/70">{activeItem.year}</span>
+                  <span className="text-rose-100/75">{activeItem.year}</span>
                 </div>
 
-                <h3 className="font-display text-2xl font-bold text-amber-50">
+                <h3 className="font-display text-2xl font-bold text-white">
                   {activeItem.title}
                 </h3>
-                <p className="mt-1 text-xs text-amber-200/65">{activeItem.location}</p>
-                <p className="mt-4 text-sm leading-relaxed text-amber-100/85">
+                <p className="mt-1 text-xs text-rose-200/70">{activeItem.location}</p>
+                <p className="mt-4 text-sm leading-relaxed text-rose-100/85">
                   {activeItem.description}
                 </p>
               </div>
@@ -290,18 +307,28 @@ export function GallerySection({ config, onRequestContactSetup }: GallerySection
                   })}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 px-5 py-3 text-sm font-bold text-slate-950 transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-amber-400"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 via-green-500 to-teal-600 px-5 py-3 text-sm font-bold text-white shadow-[0_0_20px_rgba(16,185,129,0.35)] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-emerald-300"
                 >
                   <MessageCircle className="h-4 w-4" aria-hidden="true" />
                   <span>BOOK ON WHATSAPP</span>
                 </a>
 
+                <a
+                  href={buildBeforeAfterWhatsAppUrl(config.whatsappNumber, activeItem.serviceTag)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-emerald-400/35 bg-emerald-500/15 px-5 py-3 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25"
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  <span>Before &amp; After Photos</span>
+                </a>
+
                 {telUrl ? (
                   <a
                     href={telUrl}
-                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-amber-200/25 bg-amber-50/5 px-5 py-3 text-sm font-semibold text-amber-50 hover:bg-amber-50/10 focus-visible:outline-2 focus-visible:outline-amber-400"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-amber-400/45 bg-gradient-to-r from-amber-500/20 to-orange-600/25 px-5 py-3 text-sm font-bold text-amber-100 hover:bg-amber-500/30 focus-visible:outline-2 focus-visible:outline-amber-400"
                   >
-                    <Phone className="h-4 w-4 text-amber-400" aria-hidden="true" />
+                    <Phone className="h-4 w-4 text-amber-300" aria-hidden="true" />
                     <span>CALL NOW</span>
                   </a>
                 ) : (
@@ -311,9 +338,9 @@ export function GallerySection({ config, onRequestContactSetup }: GallerySection
                       setSelectedIndex(null);
                       onRequestContactSetup();
                     }}
-                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-amber-200/25 bg-amber-50/5 px-5 py-3 text-sm font-semibold text-amber-50 hover:bg-amber-50/10 focus-visible:outline-2 focus-visible:outline-amber-400"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-amber-400/45 bg-gradient-to-r from-amber-500/20 to-orange-600/25 px-5 py-3 text-sm font-bold text-amber-100 hover:bg-amber-500/30 focus-visible:outline-2 focus-visible:outline-amber-400"
                   >
-                    <Phone className="h-4 w-4 text-amber-400" aria-hidden="true" />
+                    <Phone className="h-4 w-4 text-amber-300" aria-hidden="true" />
                     <span>CALL NOW</span>
                   </button>
                 )}

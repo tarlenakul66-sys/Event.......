@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { AlertTriangle, ExternalLink } from 'lucide-react';
 import {
   BusinessContactConfig,
   loadContactSettings,
@@ -6,10 +7,12 @@ import {
 } from './config/business';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
-import { ServicesSection } from './components/ServicesSection';
+import { FeaturesSection } from './components/FeaturesSection';
 import { GallerySection } from './components/GallerySection';
-import { StudioStorySection } from './components/StudioStorySection';
-import { ContactBookingSection } from './components/ContactBookingSection';
+import { BookingFormSection } from './components/BookingFormSection';
+import { ReviewsSection } from './components/ReviewsSection';
+import { FaqSection } from './components/FaqSection';
+import { ContactLocationSection } from './components/ContactLocationSection';
 import { FloatingActions } from './components/FloatingActions';
 import { Footer } from './components/Footer';
 import { WeddingMusicPlayer } from './components/WeddingMusicPlayer';
@@ -20,6 +23,13 @@ export default function App() {
   );
   const [editorOpen, setEditorOpen] = useState(false);
   const [highlightPrompt, setHighlightPrompt] = useState(false);
+  const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState(false);
+
+  useEffect(() => {
+    const handleQuota = () => setMapsQuotaExceeded(true);
+    window.addEventListener('gmp-quota-exceeded', handleQuota);
+    return () => window.removeEventListener('gmp-quota-exceeded', handleQuota);
+  }, []);
 
   const handleSaveConfig = (
     updates: Pick<BusinessContactConfig, 'phoneNumber' | 'whatsappNumber' | 'fullAddress'>
@@ -41,18 +51,56 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#12040a] text-amber-50">
+    <div className="min-h-screen bg-[#18050f] text-rose-50">
+      {mapsQuotaExceeded && (
+        <div
+          role="alert"
+          className="sticky top-0 z-50 border-b border-amber-400/40 bg-amber-950/95 px-4 py-2.5 text-center text-xs font-semibold text-amber-100 backdrop-blur-md"
+        >
+          <span className="inline-flex flex-wrap items-center justify-center gap-2">
+            <AlertTriangle className="h-4 w-4 text-amber-300" aria-hidden="true" />
+            <span>
+              Google Maps daily demo quota reached. Set up billing or your own Cloud project API key to restore map tiles.
+            </span>
+            <a
+              href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-bold text-rose-300 underline underline-offset-4 hover:text-white"
+            >
+              <span>Learn more</span>
+              <ExternalLink className="h-3 w-3" aria-hidden="true" />
+            </a>
+          </span>
+        </div>
+      )}
+
       <Navbar config={contactConfig} />
 
       <main>
+        {/* 1. Dashboard / Home */}
         <HeroSection />
-        <ServicesSection config={contactConfig} />
+
+        {/* 2. Features */}
+        <FeaturesSection config={contactConfig} />
+
+        {/* 3. Gallery */}
         <GallerySection
           config={contactConfig}
           onRequestContactSetup={handleRequestContactSetup}
         />
-        <StudioStorySection config={contactConfig} />
-        <ContactBookingSection
+
+        {/* 4. Online Booking Form */}
+        <BookingFormSection config={contactConfig} />
+
+        {/* 5. Customer Reviews */}
+        <ReviewsSection />
+
+        {/* 6. FAQ (Marathi) */}
+        <FaqSection />
+
+        {/* 7. Contact & Location */}
+        <ContactLocationSection
           config={contactConfig}
           editorOpen={editorOpen}
           onToggleEditor={(open) => {

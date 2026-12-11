@@ -7,9 +7,12 @@ interface NavbarProps {
 }
 
 const NAV_LINKS = [
-  { href: '#services', label: 'Services' },
+  { href: '#top', label: 'Home' },
+  { href: '#features', label: 'Features' },
   { href: '#gallery', label: 'Gallery' },
-  { href: '#studio', label: 'Studio' },
+  { href: '#booking', label: 'Booking' },
+  { href: '#reviews', label: 'Reviews' },
+  { href: '#faq', label: 'FAQ' },
   { href: '#contact', label: 'Contact' },
 ];
 
@@ -27,26 +30,28 @@ export function Navbar({ config }: NavbarProps) {
   const whatsappUrl = buildWhatsAppEnquiryUrl(config.whatsappNumber);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40 border-b border-amber-200/15 bg-[#12040a]/90">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-8 px-6 lg:px-10">
+    <header className="fixed inset-x-0 top-0 z-40 border-b border-rose-400/20 bg-[#18050f]/88 backdrop-blur-xl">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 lg:px-10">
         {/* Zone 1: Single-line Brand Wordmark */}
         <a
           href="#top"
-          className="font-display text-base font-bold tracking-wider text-amber-100 whitespace-nowrap shrink-0 sm:text-lg focus-visible:outline-2 focus-visible:outline-amber-400"
+          className="font-display text-base font-bold tracking-wider text-white whitespace-nowrap shrink-0 sm:text-lg focus-visible:outline-2 focus-visible:outline-sky-400"
         >
-          UTKARSH EVENTS
+          <span className="bg-gradient-to-r from-cyan-300 via-sky-400 to-blue-500 bg-clip-text text-transparent">
+            UTKARSH EVENTS
+          </span>
         </a>
 
-        {/* Zone 2: 4 Clean Single-Line Nav Links */}
+        {/* Zone 2: Clean Single-Line Nav Links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden items-center gap-7 text-sm font-medium text-amber-100/80 md:flex"
+          className="hidden items-center gap-4 xl:gap-6 text-xs xl:text-sm font-medium text-rose-100/80 lg:flex"
         >
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className="relative py-1 transition-colors duration-150 hover:text-amber-50 whitespace-nowrap shrink-0 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:scale-x-0 after:bg-gradient-to-r after:from-amber-400 after:to-rose-400 after:transition-transform after:duration-200 hover:after:scale-x-100 focus-visible:outline-2 focus-visible:outline-amber-400"
+              className="relative py-1 transition-colors duration-150 hover:text-white whitespace-nowrap shrink-0 after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:scale-x-0 after:bg-gradient-to-r after:from-pink-400 after:to-red-500 after:transition-transform after:duration-200 hover:after:scale-x-100 focus-visible:outline-2 focus-visible:outline-rose-400"
             >
               {link.label}
             </a>
@@ -59,10 +64,10 @@ export function Navbar({ config }: NavbarProps) {
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 px-4 py-2 text-xs font-bold tracking-wide text-slate-950 transition-transform duration-150 hover:-translate-y-0.5 hover:brightness-110 sm:inline-flex whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
+            className="hidden items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 via-green-500 to-teal-600 px-4 py-2 text-xs font-bold tracking-wide text-white shadow-[0_0_24px_rgba(16,185,129,0.42)] transition-transform duration-150 hover:-translate-y-0.5 hover:brightness-110 sm:inline-flex whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300"
           >
             <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>BOOK ON WHATSAPP</span>
+            <span>WHATSAPP ENQUIRY</span>
           </a>
 
           <button
@@ -70,7 +75,7 @@ export function Navbar({ config }: NavbarProps) {
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={menuOpen}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-amber-200/20 bg-amber-50/5 text-amber-50 md:hidden focus-visible:outline-2 focus-visible:outline-amber-400"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-rose-400/30 bg-rose-500/15 text-rose-50 lg:hidden focus-visible:outline-2 focus-visible:outline-rose-400"
           >
             {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -79,29 +84,29 @@ export function Navbar({ config }: NavbarProps) {
 
       {/* Mobile Navigation Panel */}
       {menuOpen && (
-        <div className="border-t border-amber-200/15 bg-[#18060e] px-6 py-4 md:hidden">
-          <nav aria-label="Mobile navigation" className="flex flex-col gap-2">
+        <div className="border-t border-rose-400/20 bg-[#200614]/95 px-6 py-4 backdrop-blur-xl lg:hidden">
+          <nav aria-label="Mobile navigation" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
                 onClick={() => setMenuOpen(false)}
-                className="min-h-[44px] flex items-center rounded-lg px-3 text-base font-medium text-amber-100/90 hover:bg-amber-50/5 hover:text-white"
+                className="min-h-[44px] flex items-center rounded-xl border border-rose-400/15 bg-rose-500/10 px-3 text-sm font-medium text-rose-100 hover:border-rose-400/45 hover:bg-rose-500/20 hover:text-white"
               >
                 {link.label}
               </a>
             ))}
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setMenuOpen(false)}
-              className="mt-2 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 px-4 py-2.5 text-sm font-bold text-slate-950"
-            >
-              <MessageCircle className="h-4 w-4" aria-hidden="true" />
-              <span>BOOK ON WHATSAPP</span>
-            </a>
           </nav>
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setMenuOpen(false)}
+            className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 via-green-500 to-teal-600 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-emerald-950/60"
+          >
+            <MessageCircle className="h-4 w-4" aria-hidden="true" />
+            <span>WHATSAPP ENQUIRY</span>
+          </a>
         </div>
       )}
     </header>

@@ -2,20 +2,24 @@
 
 @theme {
   --font-display: "Playfair Display", ui-serif, Georgia, serif;
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-editorial: "Cormorant Garamond", ui-serif, Georgia, serif;
 }
 
 @layer base {
   html {
-    background-color: #12040a;
-    color: #fffbeb;
+    background-color: #18050f;
+    color: #fff1f2;
+    color-scheme: dark;
     font-family: var(--font-sans);
     overflow-x: hidden;
   }
 
   body {
-    background-color: #12040a;
+    background-color: #18050f;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -15%, rgba(236, 72, 153, 0.24), transparent),
+      radial-gradient(circle at 85% 25%, rgba(225, 29, 72, 0.16), transparent 45%);
     overflow-x: hidden;
   }
 
@@ -42,29 +46,39 @@
   }
 }
 
-@keyframes hero-zoom-out {
-  0% {
-    transform: scale(1.24) translate3d(0, 1%, 0);
+@keyframes live-rose-shimmer {
+  0%, 100% {
+    box-shadow: 0 0 24px rgba(244, 63, 94, 0.28), inset 0 1px 0 rgba(254, 205, 211, 0.22);
   }
-  85% {
-    transform: scale(1.0) translate3d(0, 0, 0);
-  }
-  100% {
-    transform: scale(1.0) translate3d(0, 0, 0);
+  50% {
+    box-shadow: 0 0 38px rgba(236, 72, 153, 0.45), inset 0 1px 0 rgba(255, 228, 230, 0.35);
   }
 }
 
 .animate-gradient-flow {
   background-size: 200% 200%;
-  animation: gradient-flow 8s ease infinite;
+  animation: gradient-flow 7s ease infinite;
 }
 
 .animate-subtle-float {
   animation: subtle-float 5s ease-in-out infinite;
 }
 
-.animate-hero-zoom-out {
-  animation: hero-zoom-out 16s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite alternate;
+.blue-glass-card {
+  background: linear-gradient(155deg, rgba(46, 10, 28, 0.76) 0%, rgba(20, 5, 14, 0.88) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(251, 113, 133, 0.25);
+  box-shadow: 0 16px 45px rgba(16, 3, 10, 0.65), inset 0 1px 0 rgba(255, 228, 230, 0.12);
+}
+
+.blue-glass-card:hover {
+  border-color: rgba(244, 63, 94, 0.55);
+  box-shadow: 0 20px 52px rgba(16, 3, 10, 0.78), 0 0 32px rgba(236, 72, 153, 0.24);
+}
+
+.blue-glow-cta {
+  animation: live-rose-shimmer 4s ease-in-out infinite;
 }
 
 .perspective-1200 {
@@ -82,7 +96,7 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-gradient-flow,
   .animate-subtle-float,
-  .animate-hero-zoom-out {
+  .blue-glow-cta {
     animation: none !important;
   }
   html {

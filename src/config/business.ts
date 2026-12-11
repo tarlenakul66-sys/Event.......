@@ -4,28 +4,33 @@ export interface BusinessContactConfig {
   location: string;
   instagramUrl: string;
   instagramHandle: string;
-  /**
-   * Editable business contact fields.
-   * Leave blank until the owner configures their verified phone, WhatsApp number, and full address,
-   * or update them directly here or in the in-page Contact Settings editor.
-   */
   phoneNumber: string;
   whatsappNumber: string;
   fullAddress: string;
+  studioCoordinates: {
+    lat: number;
+    lng: number;
+  };
 }
+
+export const ADMIN_WHATSAPP_DISPLAY = '+91 7796319647';
 
 export const DEFAULT_BUSINESS_CONFIG: BusinessContactConfig = {
   brandName: 'UTKARSH EVENTS & MANAGEMENT',
   ownerName: 'Hemant Kawale',
-  location: 'Nashik, Maharashtra, India',
+  location: 'Pimpalgaon, Mukhed Phata, Nashik, Maharashtra',
   instagramUrl: 'https://www.instagram.com/utkarsh_events2207/',
   instagramHandle: '@utkarsh_events2207',
-  phoneNumber: '',
-  whatsappNumber: '',
-  fullAddress: '',
+  phoneNumber: '+91 7796319647',
+  whatsappNumber: '+91 7796319647',
+  fullAddress: 'Pimpalgaon, Mukhed Phata, Tal. Niphad, Dist. Nashik, Maharashtra 422209',
+  studioCoordinates: {
+    lat: 20.1654,
+    lng: 73.9879,
+  },
 };
 
-const STORAGE_KEY = 'utkarsh_events_contact_config_v1';
+const STORAGE_KEY = 'utkarsh_events_contact_config_v3';
 
 export function sanitizePhoneForWhatsApp(raw: string): string {
   const trimmed = raw.trim();
@@ -53,8 +58,17 @@ export function buildWhatsAppEnquiryUrl(
   options?: {
     serviceName?: string;
     eventNote?: string;
+    customMessage?: string;
   }
 ): string {
+  if (options?.customMessage?.trim()) {
+    const cleanNumber = sanitizePhoneForWhatsApp(whatsappNumber);
+    const encoded = encodeURIComponent(options.customMessage.trim());
+    return cleanNumber
+      ? `https://wa.me/${cleanNumber}?text=${encoded}`
+      : `https://wa.me/?text=${encoded}`;
+  }
+
   const servicePart = options?.serviceName
     ? ` regarding *${options.serviceName}*`
     : '';
@@ -70,6 +84,12 @@ export function buildWhatsAppEnquiryUrl(
     return `https://wa.me/${cleanNumber}?text=${encoded}`;
   }
   return `https://wa.me/?text=${encoded}`;
+}
+
+export function buildBeforeAfterWhatsAppUrl(whatsappNumber: string, serviceTitle?: string): string {
+  const focus = serviceTitle ? ` for ${serviceTitle}` : '';
+  const message = `Namaskar Hemant Kawale / UTKARSH EVENTS & MANAGEMENT, please share Before & After decoration setup photos${focus} on WhatsApp.`;
+  return buildWhatsAppEnquiryUrl(whatsappNumber, { customMessage: message });
 }
 
 export function buildTelUrl(phoneNumber: string): string | null {
@@ -88,10 +108,18 @@ export function loadContactSettings(): BusinessContactConfig {
     const parsed = JSON.parse(raw) as Partial<BusinessContactConfig>;
     return {
       ...DEFAULT_BUSINESS_CONFIG,
-      phoneNumber: typeof parsed.phoneNumber === 'string' ? parsed.phoneNumber : DEFAULT_BUSINESS_CONFIG.phoneNumber,
+      phoneNumber:
+        typeof parsed.phoneNumber === 'string' && parsed.phoneNumber.trim()
+          ? parsed.phoneNumber
+          : DEFAULT_BUSINESS_CONFIG.phoneNumber,
       whatsappNumber:
-        typeof parsed.whatsappNumber === 'string' ? parsed.whatsappNumber : DEFAULT_BUSINESS_CONFIG.whatsappNumber,
-      fullAddress: typeof parsed.fullAddress === 'string' ? parsed.fullAddress : DEFAULT_BUSINESS_CONFIG.fullAddress,
+        typeof parsed.whatsappNumber === 'string' && parsed.whatsappNumber.trim()
+          ? parsed.whatsappNumber
+          : DEFAULT_BUSINESS_CONFIG.whatsappNumber,
+      fullAddress:
+        typeof parsed.fullAddress === 'string' && parsed.fullAddress.trim()
+          ? parsed.fullAddress
+          : DEFAULT_BUSINESS_CONFIG.fullAddress,
     };
   } catch {
     return DEFAULT_BUSINESS_CONFIG;

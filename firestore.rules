@@ -1,0 +1,191 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Global Helpers
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedAdminEmail() {
+      return isSignedIn()
+        && request.auth.token.email == 'tarlenakul66@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedAdminEmail()
+        || (
+          isSignedIn()
+          && request.auth.token.email_verified == true
+          && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    function isValidPhone(val) {
+      return val is string && val.size() >= 7 && val.size() <= 20 && val.matches('^[0-9+\\-\\s()]{7,20}$');
+    }
+
+    function isValidIsoDate(val) {
+      return val is string && val.size() == 10 && val.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidOptionalEmail(val) {
+      return val is string
+        && val.size() <= 120
+        && (val == '' || val.matches('^[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}$'));
+    }
+
+    // 3. Entity Validation Blueprints (verbatim bounds from firebase-blueprint.json)
+    function isValidBooking(data) {
+      return data.keys().hasAll([
+          'clientName', 'phone', 'email', 'eventType', 'eventDate',
+          'venue', 'guestCount', 'packageTier', 'estimatedBudget',
+          'notes', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'clientName', 'phone', 'email', 'eventType', 'eventDate',
+          'venue', 'guestCount', 'packageTier', 'estimatedBudget',
+          'notes', 'status', 'createdAt'
+        ])
+        && data.clientName is string && data.clientName.size() >= 2 && data.clientName.size() <= 80
+        && isValidPhone(data.phone)
+        && isValidOptionalEmail(data.email)
+        && data.eventType is string && data.eventType.size() >= 2 && data.eventType.size() <= 60
+        && isValidIsoDate(data.eventDate)
+        && data.venue is string && data.venue.size() >= 2 && data.venue.size() <= 140
+        && data.guestCount is int && data.guestCount >= 10 && data.guestCount <= 10000
+        && data.packageTier in ['essential', 'royal', 'imperial', 'custom']
+        && data.estimatedBudget is int && data.estimatedBudget >= 0 && data.estimatedBudget <= 50000000
+        && data.notes is string && data.notes.size() <= 800
+        && data.status in ['pending', 'confirmed', 'completed', 'cancelled']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidCallback(data) {
+      return data.keys().hasAll(['callerName', 'phone', 'preferredTopic', 'status', 'createdAt'])
+        && data.keys().hasOnly(['callerName', 'phone', 'preferredTopic', 'status', 'createdAt'])
+        && data.callerName is string && data.callerName.size() >= 2 && data.callerName.size() <= 80
+        && isValidPhone(data.phone)
+        && data.preferredTopic is string && data.preferredTopic.size() >= 2 && data.preferredTopic.size() <= 80
+        && data.status in ['requested', 'called', 'closed']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidEventDate(data, dateId) {
+      return data.keys().hasAll(['date', 'status', 'label', 'updatedAt'])
+        && data.keys().hasOnly(['date', 'status', 'label', 'updatedAt'])
+        && isValidIsoDate(data.date)
+        && data.date == dateId
+        && data.status in ['available', 'limited', 'booked', 'blocked']
+        && data.label is string && data.label.size() <= 140
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll(['reviewerName', 'eventType', 'eventCity', 'rating', 'comment', 'createdAt'])
+        && data.keys().hasOnly(['reviewerName', 'eventType', 'eventCity', 'rating', 'comment', 'createdAt'])
+        && data.reviewerName is string && data.reviewerName.size() >= 2 && data.reviewerName.size() <= 60
+        && data.eventType is string && data.eventType.size() >= 2 && data.eventType.size() <= 60
+        && data.eventCity is string && data.eventCity.size() >= 2 && data.eventCity.size() <= 60
+        && data.rating is int && data.rating >= 1 && data.rating <= 5
+        && data.comment is string && data.comment.size() >= 10 && data.comment.size() <= 600
+        && data.createdAt is timestamp;
+    }
+
+    // 4. Collection Rules
+
+    // Bookings: Public validated creation, strict Admin-only PII read & lifecycle updates
+    match /bookings/{bookingId} {
+      allow get: if isValidId(bookingId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(bookingId)
+        && isValidBooking(incoming())
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(bookingId)
+        && isAdmin()
+        && isValidBooking(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'notes', 'estimatedBudget', 'eventDate']);
+      allow delete: if isValidId(bookingId) && isAdmin();
+    }
+
+    // Instant Callback Requests: Public validated creation, strict Admin-only PII read & updates
+    match /callbacks/{callbackId} {
+      allow get: if isValidId(callbackId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(callbackId)
+        && isValidCallback(incoming())
+        && incoming().status == 'requested'
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(callbackId)
+        && isAdmin()
+        && isValidCallback(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isValidId(callbackId) && isAdmin();
+    }
+
+    // Event Date Availability: Publicly readable (zero PII), verified Admin-only writes
+    match /event_dates/{dateId} {
+      allow get: if isValidIsoDate(dateId);
+      allow list: if resource.data.status in ['available', 'limited', 'booked', 'blocked'];
+      allow create: if isValidIsoDate(dateId)
+        && isAdmin()
+        && isValidEventDate(incoming(), dateId)
+        && incoming().updatedAt == request.time;
+      allow update: if isValidIsoDate(dateId)
+        && isAdmin()
+        && isValidEventDate(incoming(), dateId)
+        && incoming().date == existing().date
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'label', 'updatedAt']);
+      allow delete: if isValidIsoDate(dateId) && isAdmin();
+    }
+
+    // Verified Client Reviews: Publicly readable (zero PII), validated public creation, Admin moderation
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId);
+      allow list: if resource.data.rating >= 1 && resource.data.rating <= 5;
+      allow create: if isValidId(reviewId)
+        && isValidReview(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(reviewId)
+        && isAdmin()
+        && isValidReview(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['comment', 'rating']);
+      allow delete: if isValidId(reviewId) && isAdmin();
+    }
+
+    // Admins Registry: Only verified admin can view; writes managed in console
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isSignedIn() && request.auth.uid == uid && request.auth.token.email_verified == true;
+      allow list, create, update, delete: if false;
+    }
+
+    // Startup Connection Probe (read-only on single doc 'connection')
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+      allow list, write: if false;
+    }
+  }
+}
