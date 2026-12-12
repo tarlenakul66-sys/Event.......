@@ -1,4 +1,4 @@
-import { MessageCircle, Phone } from 'lucide-react';
+import { Instagram, MessageCircle, Phone } from 'lucide-react';
 import {
   BusinessContactConfig,
   buildTelUrl,
@@ -19,6 +19,16 @@ export function FloatingActions({ config, onRequestContactSetup }: FloatingActio
       aria-label="Quick booking actions"
       className="fixed right-4 bottom-4 z-40 flex items-center gap-2.5 sm:right-6 sm:bottom-6"
     >
+      <a
+        href={config.instagramUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Follow ${config.brandName} on Instagram`}
+        className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-pink-300/60 bg-gradient-to-tr from-amber-500 via-rose-500 to-fuchsia-600 text-white shadow-[0_8px_28px_rgba(236,72,153,0.45)] transition-transform duration-150 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-300"
+      >
+        <Instagram className="h-5 w-5" aria-hidden="true" />
+      </a>
+
       {telUrl ? (
         <a
           href={telUrl}

@@ -15,6 +15,9 @@ export interface BusinessContactConfig {
 
 export const ADMIN_WHATSAPP_DISPLAY = '+91 7796319647';
 
+export const BRAND_LOGO_URL =
+  '/assets/aistudio/file_00000000cb908208a4c70ee4734d9a23_d6195d6a.png';
+
 export const DEFAULT_BUSINESS_CONFIG: BusinessContactConfig = {
   brandName: 'UTKARSH EVENTS & MANAGEMENT',
   ownerName: 'Hemant Kawale',

@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Menu, MessageCircle, X } from 'lucide-react';
-import { BusinessContactConfig, buildWhatsAppEnquiryUrl } from '../config/business';
+import { Instagram, Menu, MessageCircle, Phone, X } from 'lucide-react';
+import {
+  BRAND_LOGO_URL,
+  BusinessContactConfig,
+  buildTelUrl,
+  buildWhatsAppEnquiryUrl,
+} from '../config/business';
+import { resolveAssetUrl } from '../utils/assets';
 
 interface NavbarProps {
   config: BusinessContactConfig;
@@ -28,15 +34,22 @@ export function Navbar({ config }: NavbarProps) {
   }, []);
 
   const whatsappUrl = buildWhatsAppEnquiryUrl(config.whatsappNumber);
+  const telUrl = buildTelUrl(config.phoneNumber) ?? 'tel:+917796319647';
+  const logoSrc = resolveAssetUrl(BRAND_LOGO_URL);
 
   return (
     <header className="fixed inset-x-0 top-0 z-40 border-b border-rose-400/20 bg-[#18050f]/88 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 lg:px-10">
-        {/* Zone 1: Single-line Brand Wordmark */}
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+        {/* Zone 1: Brand Logo + Wordmark */}
         <a
           href="#top"
-          className="font-display text-base font-bold tracking-wider text-white whitespace-nowrap shrink-0 sm:text-lg focus-visible:outline-2 focus-visible:outline-sky-400"
+          className="flex items-center gap-2.5 font-display text-sm font-bold tracking-wider text-white whitespace-nowrap shrink-0 sm:text-base xl:text-lg focus-visible:outline-2 focus-visible:outline-sky-400"
         >
+          <img
+            src={logoSrc}
+            alt="UTKARSH EVENTS & MANAGEMENT Logo"
+            className="h-10 w-10 rounded-full bg-white p-0.5 object-cover ring-2 ring-rose-400/50 shadow-[0_0_16px_rgba(244,63,94,0.35)] shrink-0"
+          />
           <span className="bg-gradient-to-r from-cyan-300 via-sky-400 to-blue-500 bg-clip-text text-transparent">
             UTKARSH EVENTS
           </span>
@@ -45,7 +58,7 @@ export function Navbar({ config }: NavbarProps) {
         {/* Zone 2: Clean Single-Line Nav Links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden items-center gap-4 xl:gap-6 text-xs xl:text-sm font-medium text-rose-100/80 lg:flex"
+          className="hidden items-center gap-3.5 xl:gap-5 text-xs xl:text-sm font-medium text-rose-100/80 lg:flex"
         >
           {NAV_LINKS.map((link) => (
             <a
@@ -58,16 +71,37 @@ export function Navbar({ config }: NavbarProps) {
           ))}
         </nav>
 
-        {/* Zone 3: Single Primary Action + Mobile Menu Trigger */}
-        <div className="flex items-center gap-3 shrink-0">
+        {/* Zone 3: Direct Call, WhatsApp, Instagram + Mobile Menu Trigger */}
+        <div className="flex items-center gap-2 shrink-0">
+          <a
+            href={telUrl}
+            aria-label="Call UTKARSH EVENTS & MANAGEMENT"
+            className="hidden items-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-orange-600 px-3 py-2 text-xs font-extrabold tracking-wide text-slate-950 shadow-[0_0_18px_rgba(245,158,11,0.35)] transition-transform duration-150 hover:-translate-y-0.5 hover:brightness-110 sm:inline-flex whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+          >
+            <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="hidden xl:inline">CALL</span>
+          </a>
+
           <a
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 via-green-500 to-teal-600 px-4 py-2 text-xs font-bold tracking-wide text-white shadow-[0_0_24px_rgba(16,185,129,0.42)] transition-transform duration-150 hover:-translate-y-0.5 hover:brightness-110 sm:inline-flex whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300"
+            aria-label="Enquire on WhatsApp"
+            className="hidden items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-400 via-green-500 to-teal-600 px-3 py-2 text-xs font-bold tracking-wide text-white shadow-[0_0_20px_rgba(16,185,129,0.4)] transition-transform duration-150 hover:-translate-y-0.5 hover:brightness-110 sm:inline-flex whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300"
           >
             <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>WHATSAPP ENQUIRY</span>
+            <span>WHATSAPP</span>
+          </a>
+
+          <a
+            href={config.instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Follow ${config.instagramHandle} on Instagram`}
+            className="hidden items-center gap-1.5 rounded-xl bg-gradient-to-r from-fuchsia-500 via-rose-500 to-amber-500 px-3 py-2 text-xs font-bold tracking-wide text-white shadow-[0_0_20px_rgba(236,72,153,0.4)] transition-transform duration-150 hover:-translate-y-0.5 hover:brightness-110 sm:inline-flex whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-300"
+          >
+            <Instagram className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="hidden xl:inline">INSTAGRAM</span>
           </a>
 
           <button
@@ -97,16 +131,39 @@ export function Navbar({ config }: NavbarProps) {
               </a>
             ))}
           </nav>
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => setMenuOpen(false)}
-            className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 via-green-500 to-teal-600 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-emerald-950/60"
-          >
-            <MessageCircle className="h-4 w-4" aria-hidden="true" />
-            <span>WHATSAPP ENQUIRY</span>
-          </a>
+
+          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <a
+              href={telUrl}
+              onClick={() => setMenuOpen(false)}
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-orange-600 px-4 py-2 text-sm font-extrabold text-slate-950 shadow-lg"
+            >
+              <Phone className="h-4 w-4" aria-hidden="true" />
+              <span>CALL NOW</span>
+            </a>
+
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMenuOpen(false)}
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 via-green-500 to-teal-600 px-4 py-2 text-sm font-bold text-white shadow-lg"
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              <span>WHATSAPP</span>
+            </a>
+
+            <a
+              href={config.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMenuOpen(false)}
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-fuchsia-500 via-rose-500 to-amber-500 px-4 py-2 text-sm font-bold text-white shadow-lg"
+            >
+              <Instagram className="h-4 w-4" aria-hidden="true" />
+              <span>INSTAGRAM</span>
+            </a>
+          </div>
         </div>
       )}
     </header>

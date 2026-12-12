@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import {
   ADMIN_WHATSAPP_DISPLAY,
+  BRAND_LOGO_URL,
   BusinessContactConfig,
   DEFAULT_BUSINESS_CONFIG,
   buildBeforeAfterWhatsAppUrl,
@@ -357,25 +358,25 @@ export function ContactLocationSection({
             </div>
 
             <div className="mt-7 space-y-3">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <a
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   data-testid="primary-whatsapp-cta"
-                  className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-400 via-green-500 to-teal-600 px-5 py-3 text-sm font-extrabold tracking-wide text-white shadow-[0_0_24px_rgba(16,185,129,0.4)] transition-transform duration-150 hover:-translate-y-0.5 hover:brightness-110"
+                  className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-400 via-green-500 to-teal-600 px-4 py-3 text-xs sm:text-sm font-extrabold tracking-wide text-white shadow-[0_0_24px_rgba(16,185,129,0.4)] transition-transform duration-150 hover:-translate-y-0.5 hover:brightness-110"
                 >
-                  <MessageCircle className="h-5 w-5" aria-hidden="true" />
-                  <span>BOOK ON WHATSAPP</span>
+                  <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>WHATSAPP</span>
                 </a>
 
                 {telUrl ? (
                   <a
                     href={telUrl}
                     data-testid="primary-call-cta"
-                    className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-orange-600 px-5 py-3 text-sm font-extrabold tracking-wide text-slate-950 shadow-[0_0_22px_rgba(245,158,11,0.35)] transition-transform duration-150 hover:-translate-y-0.5 hover:brightness-110"
+                    className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-orange-600 px-4 py-3 text-xs sm:text-sm font-extrabold tracking-wide text-slate-950 shadow-[0_0_22px_rgba(245,158,11,0.35)] transition-transform duration-150 hover:-translate-y-0.5 hover:brightness-110"
                   >
-                    <Phone className="h-5 w-5 text-slate-950" aria-hidden="true" />
+                    <Phone className="h-4 w-4 text-slate-950 shrink-0" aria-hidden="true" />
                     <span>CALL NOW</span>
                   </a>
                 ) : (
@@ -383,12 +384,23 @@ export function ContactLocationSection({
                     type="button"
                     data-testid="primary-call-cta"
                     onClick={() => onToggleEditor(true)}
-                    className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-orange-600 px-5 py-3 text-sm font-extrabold tracking-wide text-slate-950 shadow-[0_0_22px_rgba(245,158,11,0.35)]"
+                    className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-orange-600 px-4 py-3 text-xs sm:text-sm font-extrabold tracking-wide text-slate-950 shadow-[0_0_22px_rgba(245,158,11,0.35)]"
                   >
-                    <Phone className="h-5 w-5 text-slate-950" aria-hidden="true" />
+                    <Phone className="h-4 w-4 text-slate-950 shrink-0" aria-hidden="true" />
                     <span>CALL NOW</span>
                   </button>
                 )}
+
+                <a
+                  href={config.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="primary-instagram-cta"
+                  className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-fuchsia-500 via-rose-500 to-amber-500 px-4 py-3 text-xs sm:text-sm font-extrabold tracking-wide text-white shadow-[0_0_22px_rgba(236,72,153,0.4)] transition-transform duration-150 hover:-translate-y-0.5 hover:brightness-110"
+                >
+                  <Instagram className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>INSTAGRAM</span>
+                </a>
               </div>
 
               <a
@@ -412,13 +424,20 @@ export function ContactLocationSection({
           >
             <div>
               <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-xs font-bold tracking-widest text-sky-300 uppercase">
-                    Official Studio Profile
-                  </p>
-                  <h3 className="mt-1 font-display text-xl font-bold bg-gradient-to-r from-cyan-300 via-sky-400 to-blue-400 bg-clip-text text-transparent">
-                    {config.brandName}
-                  </h3>
+                <div className="flex items-center gap-3.5">
+                  <img
+                    src={resolveAssetUrl(BRAND_LOGO_URL)}
+                    alt="UTKARSH EVENTS & MANAGEMENT Emblem"
+                    className="h-14 w-14 rounded-full bg-white p-0.5 object-cover ring-2 ring-rose-400/50 shadow-[0_0_20px_rgba(244,63,94,0.3)] shrink-0"
+                  />
+                  <div>
+                    <p className="text-xs font-bold tracking-widest text-sky-300 uppercase">
+                      Official Studio Profile
+                    </p>
+                    <h3 className="mt-1 font-display text-xl font-bold bg-gradient-to-r from-cyan-300 via-sky-400 to-blue-400 bg-clip-text text-transparent">
+                      {config.brandName}
+                    </h3>
+                  </div>
                 </div>
 
                 <button
